@@ -1,0 +1,233 @@
+{
+  "chapters": [
+    {
+      "slug": "index",
+      "title": "Azure Enclave Jumpstart",
+      "description": "Understand the product, learn from a real deployment and teardown, and choose offline, smaller live or full-reference learning.",
+      "sections": [
+        {
+          "id": "welcome",
+          "title": "The whole journey, not just a successful screenshot",
+          "html": "<p>This learning project connects the business problem, architectural choices, network and governance model, hands-on lab code, operational failures and the cost of leaving a reference environment running. It was created by <strong>Benyamin</strong> from a supplied technical presentation and practical lab experience.</p><p>The valuable technical material from all 94 presentation slides has been rewritten into learning chapters. Repeated ideas are merged; customer-specific context, identifying information, private notes and the original presentation are not published. The <a href=\"content-map.html\">topic coverage map</a> makes that transformation visible.</p><blockquote>A lab is not complete when a deployment starts, and an empty application resource group does not mean an inexpensive platform. Plan the cost, cleanup host, deletion dependencies and final verification before creating anything.</blockquote>"
+        },
+        {
+          "id": "concept-map",
+          "title": "Keep the platform, network and application contracts separate",
+          "html": "<figure><img src=\"learning-map.svg\" alt=\"A community groups two illustrative enclave boundaries; workload associations link application groups, while explicit directed connections reach approved endpoints.\"><figcaption>Original conceptual learning map. It is not a physical packet-path diagram or the exact light/full reference topology. Endpoint policy does not create an application listener, DNS answer or successful identity transaction.</figcaption></figure>"
+        },
+        {
+          "id": "learning-route",
+          "title": "Choose a learning route",
+          "html": "<div class=\"table-wrap\"><table><thead><tr><th>Starting point</th><th>Suggested route</th><th>What you should be able to explain</th></tr></thead><tbody><tr><td>New to Azure Enclave</td><td><a href=\"overview.html\">Overview</a>, <a href=\"qualification.html\">qualification</a>, <a href=\"architecture.html\">architecture</a>, <a href=\"object-model.html\">object model</a></td><td>Why the managed boundary exists, who owns it and when a simpler Azure design is enough.</td></tr><tr><td>Network or platform engineer</td><td><a href=\"network-design.html\">Network design</a>, <a href=\"connectivity.html\">flows</a>, <a href=\"hybrid-integration.html\">hybrid integration</a>, <a href=\"hybrid-dns.html\">DNS</a>, <a href=\"governance.html\">governance</a></td><td>The complete permission, routing, DNS, identity and operating contract.</td></tr><tr><td>Hands-on learner</td><td><a href=\"build-lab.html\">Build tracks</a>, <a href=\"learning-lab.html\">exercises</a>, <a href=\"remove-lab.html\">teardown</a>, <a href=\"field-notes.html\">real lessons</a></td><td>How to learn without spending, preview a live lab, preserve evidence and prove removal separately from billing.</td></tr><tr><td>Application or operations owner</td><td><a href=\"service-catalog.html\">Catalog</a>, <a href=\"identity-access.html\">access</a>, <a href=\"operations.html\">operations</a>, <a href=\"migration-recovery.html\">migration/recovery</a>, <a href=\"production-readiness.html\">readiness</a></td><td>What the service supplies and what your application still needs to operate safely.</td></tr></tbody></table></div>"
+        },
+        {
+          "id": "scope",
+          "title": "What this project does and does not provide",
+          "html": "<p>The repository provides an offline searchable website, original educational explanations, public source references, a Microsoft-template-based Bicep wrapper, dependency-only sequencing, explicit-cost deployment, immutable configuration capture, supported parent-resource teardown, residual checks and focused local tests.</p><p>It does <strong>not</strong> deploy anything when you read or build the website. It supplies no credentials or real Azure identifiers, no customer data, no production application, no approval for sensitive data, no compliance certification, no guaranteed savings and no always-on cleanup service. GitHub Actions only validates and publishes static pages; it has no Azure credentials.</p><p>Public code is newly parameterized learning tooling. Bicep compilation and mocked safety tests are not a successful live deployment/teardown test. Read the limitations before using either live profile.</p>"
+        }
+      ]
+    },
+    {
+      "slug": "build-lab",
+      "title": "Build a lab: offline, light or full",
+      "description": "Start with zero-Azure-resource learning; use the smaller Microsoft-based live profile only when you need actual control-plane experience.",
+      "sections": [
+        {
+          "id": "tracks",
+          "title": "Three tracks with very different cost exposure",
+          "html": "<div class=\"table-wrap\"><table><thead><tr><th>Track</th><th>What is created</th><th>What you can learn</th><th>Cost boundary</th></tr></thead><tbody><tr><td><span class=\"track\">Offline first</span></td><td>No Azure resources. Build/read this website and inspect source, examples and case-study observations.</td><td>Object model, qualification, flow design, safety logic, failure reasoning and tests.</td><td>No Azure resource charges from this track. Your normal computer/network or GitHub service terms remain separate.</td></tr><tr><td><span class=\"track\">Light live</span></td><td>One community and one small enclave, one empty logical workload, the pinned single-enclave template's sample endpoints/connections; optional transit disabled. No application VM.</td><td>Real service provisioning, ownership, supported configuration and lifecycle with a much smaller enclave count.</td><td>Still billable: community/managed networking, enclave, Bastion and diagnostics may remain. No measured price or guaranteed saving is asserted.</td></tr><tr><td>Full reference</td><td>The official eight-enclave demo: eight original workloads, five community endpoints, eleven enclave endpoints, 39 connections and gateway transit.</td><td>Multi-enclave relationships and the topology used for the case study.</td><td>Largest resource footprint. Eight enclave baselines plus shared infrastructure can be expensive even with empty workload groups.</td></tr></tbody></table></div><p>The live default is <strong>light</strong>. It reuses Microsoft's pinned <code>deploy-azure-enclave.bicep</code>; full reuses <code>azure-enclave-demo-env.bicep</code>. Neither is a new claim of production architecture. If all you need is conceptual learning, do not deploy either.</p>"
+        },
+        {
+          "id": "offline",
+          "title": "Start here: build and test without Azure",
+          "html": "<pre><code>git clone https://github.com/bfamili/Azure-Enclave-Jumpstart.git\nSet-Location Azure-Enclave-Jumpstart\npython .\\scripts\\build_site.py --check\npython -m unittest discover -s tests\npwsh -NoProfile -File .\\tests\\Test-LabSafety.ps1</code></pre><p>Open <code>site\\index.html</code>. Python uses the standard library only. Reading the generated site needs no server, Azure login or package installation. External product/source links require internet. Optional browser validation additionally needs Node.js and installed Edge/Chrome/Chromium:</p><pre><code>python .\\scripts\\build_site.py --check --render</code></pre>"
+        },
+        {
+          "id": "prerequisites",
+          "title": "Before any live operation",
+          "html": "<ol><li>Use an approved disposable lab subscription, not a production or client estate. Confirm your tenant, subscription, region, providers/features, quotas and management permissions.</li><li>Review the exact Microsoft source pin, network range and sample endpoint rules. Demo permissions and broad example identity ports are not a production security baseline.</li><li>Choose a funded end time, a named cost owner and an available cleanup host. Budget alerts do not cap spend. Reserve time for asynchronous deletion and billing review.</li><li>Install PowerShell 7, Azure CLI with Bicep, Python and Git. Authenticate interactively to your own tenant; never put tokens, passwords or tenant/subscription IDs into committed files.</li><li>Freeze concurrent changes. The controller refuses an existing Mission estate and requires every existing resource group to be explicitly protected; it is not an adoption tool for arbitrary subscriptions.</li><li>Review private <code>.lab</code> outputs before each accepted mutation. Keep the computer powered, connected and signed in during cleanup; this foreground tool is not reboot resilient.</li></ol><p>The live code checks exact account scope, group ownership, active deployments, capture hashes, known Mission types and empty workload groups. These reduce risk but do not replace operator review or product support requirements.</p>"
+        },
+        {
+          "id": "plan",
+          "title": "Plan the smaller live profile",
+          "html": "<p>Replace the two placeholders with your own GUIDs. Plan queries Azure, downloads clean pinned public Microsoft source, compiles both branches locally, derives dependency-only sequencing and saves a what-if. It creates <strong>no Azure resources</strong>. Downloaded source is ignored under <code>.cache</code>; sensitive runtime outputs stay ignored under <code>.lab</code>.</p><pre><code>az login --tenant '&lt;your-tenant-guid&gt;'\n.\\scripts\\Invoke-EnclaveLab.ps1 -Action Plan `\n  -SubscriptionId '&lt;your-subscription-guid&gt;' `\n  -TenantId '&lt;your-tenant-guid&gt;' `\n  -Profile light -Prefix js -Suffix learn -Location centralus</code></pre><p>If your dedicated subscription has pre-existing governance groups, list only the exact groups to preserve with <code>-ProtectedResourceGroup @('your-governance-group')</code>. Do not add a blanket exception. The plan refuses an existing target group or Mission estate. Verify regional support rather than assuming the default region is available to you.</p><p>Inspect <code>.lab\\latest-what-if.json</code>, template hashes, private state and warnings. Any modification, deletion or unknown change type is refused. Expansion warnings can hide nested detail; if diagnostics need acknowledgement, review them first and only then rerun the non-creating plan with <code>-AcknowledgeWhatIfWarnings</code>. Do not erase established state to bypass a refusal.</p>"
+        },
+        {
+          "id": "deploy",
+          "title": "Deploy only after cost and demo-risk approval",
+          "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Deploy `\n  -AcceptRecurringCost -AcceptDemoLimitations</code></pre><p>This is the step that can create billable Azure resources. A fresh what-if is required and ShouldProcess confirmation remains enabled. <code>-WhatIf</code> previews the controller's mutation decision without submitting it. Review the saved Azure what-if separately; the two mechanisms are different.</p><p>The script records submission before the request and refuses a repeated initial submission. Accepted does not mean completed. Inspect the named subscription deployment and child operations in Azure. If the CLI fails, check server state before any new action. Provider feature registration, RBAC, regional capacity, partial deployment and current service behavior remain runtime concerns; no live deployment was performed to publish this project.</p><p>Once all relevant deployments are terminal, capture the empty lab before teardown. For learning with application resources, obtain separate approval, back up actual data and remove application contents independently; this teardown deliberately refuses nonempty workload groups.</p>"
+        },
+        {
+          "id": "full",
+          "title": "Use the full reference only for a justified learning objective",
+          "html": "<p>In a separate fresh dedicated scope/checkout, choose <code>-Profile full</code> during Plan, then review and approve exactly as above. Do not switch an existing lab's state file between profiles, change ownership markers or launch both tracks into a shared Mission estate.</p><pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Plan `\n  -SubscriptionId '&lt;your-subscription-guid&gt;' `\n  -TenantId '&lt;your-tenant-guid&gt;' `\n  -Profile full -Prefix js -Suffix demo -Location centralus</code></pre><p>The full design is intentionally preserved from Microsoft rather than silently trimmed. Dependency-only serialization changes execution timing, not its topology or recurring cost. Applications, real domain controllers, business services, real remote tunnels and end-to-end traffic tests are not supplied by an empty reference foundation.</p><p><a href=\"remove-lab.html\">Book and rehearse the removal workflow now</a>, not after receiving a bill.</p>"
+        }
+      ]
+    },
+    {
+      "slug": "remove-lab",
+      "title": "Tear down safely and verify the result",
+      "description": "Permanent removal of an empty lab is different from stopping compute. Preserve configuration, confirm exact scope and let supported owner resources clean up their infrastructure.",
+      "sections": [
+        {
+          "id": "contract",
+          "title": "The irreversible operation",
+          "html": "<p>This operation removes captured Mission resources and can permanently lose service-managed log contents and key material. Configuration capture is <strong>not</strong> a backup of data, secrets, keys, logs or blobs. Back up anything required before approval.</p><p>The tool only targets its own marked lab and exact captured Mission IDs. It never directly deletes hosted groups, firewall, Bastion, gateway, brokers, locks, deny assignments or workload contents. Empty customer/control resource groups are retained; they have no standalone charge. Unexpected resources, applicable locks, active deployments, account mismatch or nonempty workload groups stop cleanup.</p><p>Use one controller and freeze other changes. The exclusive local lock prevents duplicate instances on the same checkout, not independent controllers on other computers. There is no unattended watchdog in this public project. The terminal/host must remain available, or you must deliberately resume the same capture after checking current state.</p>"
+        },
+        {
+          "id": "capture",
+          "title": "1. Capture and preserve a private recovery point",
+          "html": "<p>After deployments are terminal and workload groups are empty:</p><pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Capture</code></pre><p>Retain the printed capture directory and manifest SHA256. The capture enumerates root Mission resources plus workloads, enclave endpoints, community endpoints, transit and dedicated hubs; a generic resource list alone may miss children. It preserves current inventory/group metadata, baseline protected resources, exact scope, parameters and the serial compiled template.</p><p>Copy the complete capture to approved private durable storage and verify its hashes before removal. Never add it to GitHub. All captures live under ignored <code>.lab\\captures</code>; immutable inputs are not overwritten. Subsequent execution receipts and verification are separate mutable files.</p><p>If the community is already absent, use an existing capture to verify residuals rather than trying to make a new pre-delete capture of an absent lab.</p>"
+        },
+        {
+          "id": "preview",
+          "title": "2. Review exact scope before accepting permanent loss",
+          "html": "<pre><code>$capture = '&lt;printed-private-capture-directory&gt;'\n$hash = '&lt;reviewed-manifest-sha256&gt;'\n.\\scripts\\Invoke-EnclaveLab.ps1 -Action Remove `\n  -CapturePath $capture -ConfirmManifestSha256 $hash -WhatIf</code></pre><p>The confirmed manifest hash and every required input hash are checked. Inspect the named tenant/subscription, ownership markers, empty-group evidence, captured child resources, supported deletion order and protected baseline. A capture's existence is not permission to delete and a ShouldProcess preview is not a successful deletion.</p>"
+        },
+        {
+          "id": "execute",
+          "title": "3. Remove through supported owner operations",
+          "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Remove `\n  -CapturePath $capture -ConfirmManifestSha256 $hash `\n  -AcknowledgeDataLoss</code></pre><p>The supported sequential priority is connections, enclave endpoints, empty workload associations, enclaves, remaining community endpoints, transit hubs, dedicated hubs and community. This releases independently removable enclave/Bastion parents without creating an unnecessary dependency on unrelated community endpoints. Workload contents are rechecked immediately before workload removal.</p><p>Each exact captured DELETE is submitted once, then observed read-only. Receipts record the attempt and verified result. An accepted operation is waited on rather than submitted again. Read/authentication errors fail closed; this conservative public version does not claim the private lab's watchdog or transient-read retry coverage.</p><p>Cloud cleanup can take many minutes per parent. Do not interpret a falling logical connection count as an equal count of removed billable services. Do not turn the same command loose in another terminal when output is quiet.</p>"
+        },
+        {
+          "id": "recover",
+          "title": "4. Resume observation, not blind mutation",
+          "html": "<div class=\"table-wrap\"><table><thead><tr><th>Evidence</th><th>Response</th></tr></thead><tbody><tr><td>Exact-ID absence plus successful complete inventory corroboration</td><td>Append verified absence while retaining previous receipts; do not resend DELETE.</td></tr><tr><td>Captured resource still Deleting</td><td>Resume read-only observation under the same capture and lock.</td></tr><tr><td>Prior attempt exists but current deletion is not confirmed</td><td>Stop for review. The script refuses an automatic second mutation.</td></tr><tr><td>Terminal provider Failed</td><td>Retain private Activity Log error/correlation and escalate/review. There is no automatic failed-provider retry or journal-clearing switch.</td></tr><tr><td>List/query failed, pagination is unexpected, ownership changed or the package was edited</td><td>Evidence is insufficient. Stop; do not fabricate completion.</td></tr></tbody></table></div><p>After a local restart, first confirm no other controller is running, inspect the latest receipts and current Azure state, then use the same Remove action/capture. Local process IDs alone can be reused; when operating your own monitor, check start time as well. A file saying running is not a heartbeat.</p>"
+        },
+        {
+          "id": "verify",
+          "title": "5. Verify expensive resources, diagnostics and the bill separately",
+          "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Verify `\n  -CapturePath $capture -ConfirmManifestSha256 $hash</code></pre><p>Require no remaining resources in captured or currently owner-linked groups and every pre-existing baseline resource still present. The verifier also follows target, storage and analytics-workspace references of externally hosted Network Watcher flow logs. Failure to read evidence is not absence. External residual discovery is not authorization for direct managed-resource deletion.</p><p>Review the private timestamped verification report, actual firewall/Bastion/VPN counts, any retained or soft-deleted services, and subsequent Cost Management usage periods. The report always leaves <code>billingVerified</code> false: ARM absence is not a zero-subscription-bill guarantee. Already incurred charges remain, unrelated services remain and billing can lag.</p><p>Only close the task after the agreed checks are complete and any remaining costs/resources have an explicit owner. Do not automatically rebuild as a repair for successful removal.</p>"
+        }
+      ]
+    },
+    {
+      "slug": "rebuild-lab",
+      "title": "Rebuild deliberately from captured configuration",
+      "description": "Treat every rebuild as a new cost decision, with immutable inputs, fresh provider/capacity checks and a reviewed create-only plan.",
+      "sections": [
+        {
+          "id": "limits",
+          "title": "Configuration recovery is not data recovery",
+          "html": "<p>The private capture preserves the exact serial compiled template, parameters, initial baseline, current inventory and Mission associations. It does not preserve application data, logs, blob contents, secrets or key material. It also does not promise identical assigned IPs, managed identities, role bindings or generated hosted names.</p><p>Workload additions or runtime configuration changes outside the original source are captured as evidence, not automatically translated into a supported redeployment. Review them explicitly. A source pin and hash proof establish what you saved; they do not prove a future Azure create operation will succeed.</p>"
+        },
+        {
+          "id": "preview",
+          "title": "Preview with the original capture",
+          "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action PreviewRebuild `\n  -CapturePath $capture -ConfirmManifestSha256 $hash</code></pre><p>Before preview, the script requires residual/protected-resource verification and no active deployment. Existing owned empty control groups may remain. Review current provider/features, regional support, quotas, permissions, address overlap, soft-delete/name conflicts and service changes. Check the entire populated create-only what-if, including warnings.</p><p>This action can query Azure and write private local evidence, but does not deploy. Do not edit the capture or use a new profile/name to hide an incomplete cleanup.</p>"
+        },
+        {
+          "id": "execute",
+          "title": "Rebuild only with fresh cost and risk approval",
+          "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Rebuild `\n  -CapturePath $capture -ConfirmManifestSha256 $hash `\n  -AcceptRecurringCost -AcceptDemoLimitations</code></pre><p>ShouldProcess confirmation remains enabled. The source template and parameters come from the verified capture, not an accidentally updated working tree. A new accepted create operation restarts recurring charges. Monitor root and children through terminal provisioning states, then validate the expected topology and any explicitly approved changes.</p><p>Obtain a new capture before the next teardown cycle. Do not reuse stale runtime identities, claim a successful restore merely because ARM accepted a request, or move production data based on this learning workflow.</p>"
+        }
+      ]
+    },
+    {
+      "slug": "field-notes",
+      "title": "Field notes: deployment, cost and teardown",
+      "description": "A sanitized start-to-latest case study that includes our avoidable mistakes, not just Azure delays.",
+      "sections": [
+        {
+          "id": "scope",
+          "title": "Evidence boundaries",
+          "html": "<p>This case study describes a full eight-enclave reference lab. It had 39 logical connections, eight original workload associations plus one later addition, and no application compute in linked groups. Real tenant/subscription IDs, customer identities, generated resource names, private correlations, financial amounts and raw evidence are deliberately omitted.</p><p>The foundation snapshot is from <strong>December 9, 2026, 23:12 UTC</strong>. The original lessons cutoff is <strong>December 11, 2026, 21:58 UTC</strong>. A newer saved infrastructure observation at <strong>22:36 UTC on December 11</strong> showed <strong>zero Bastions, zero VPN gateways and one firewall remaining</strong>; the existing guarded worker was independently identity-checked at 22:37 UTC. These are historical observations, not live monitoring or proof of final removal/billing cessation.</p>"
+        },
+        {
+          "id": "timeline",
+          "title": "From approved design to operational cleanup",
+          "html": "<div class=\"table-wrap\"><table><thead><tr><th>Phase / UTC observation</th><th>What happened</th><th>Learning</th></tr></thead><tbody><tr><td>Preparation</td><td>Approved the official full demo, a pinned source revision and dedicated control scope; retained unrelated governance.</td><td>Agree on recurring cost and funded cleanup coverage before creating a large reference.</td></tr><tr><td>Initial deployment</td><td>Validation passed but runtime creation failed on an unregistered network feature. Registration/provider prerequisites were corrected.</td><td>A limited what-if cannot guarantee every provider prerequisite.</td></tr><tr><td>December 9, 14:15</td><td>Retried the same approved deployment after a scoped no-deletion preview.</td><td>Preserve names, inputs and source; do not recreate managed networks as a shortcut.</td></tr><tr><td>December 9, 14:39-15:42</td><td>Scoped unchanged-module Desktop repair, followed by parent reconciliation after child recovery.</td><td>Current child state and retained parent failure history are different evidence.</td></tr><tr><td>December 9, 16:00</td><td>ARM read throttling prompted a dependency-only serial variant: 67 nested modules, 63 added dependencies.</td><td>Sequencing reduced request bursts, not topology cost.</td></tr><tr><td>December 9, 23:12</td><td>Root and 68 resource-group deployments succeeded; strict readiness stayed false for nine workloads versus eight.</td><td>Provisioning success is not approved topology, application health or migration readiness.</td></tr><tr><td>December 10</td><td>Stopping compute could not help empty application groups. Owner approved permanent removal after verified configuration capture.</td><td>Managed Enclave/Bastion/firewall/WAN/logging baselines are not paused by VM shutdown.</td></tr><tr><td>December 10, before deletion</td><td>First capture omitted a pooled dedicated-hub child. Safety preflight refused; a complete immutable capture followed.</td><td>Enumerate real children and verify hashes; do not bypass an inconvenient refusal.</td></tr><tr><td>December 10, 21:31</td><td>A Windows update restart killed the detached controller; networking remained overnight.</td><td>Terminal independence is not reboot resilience.</td></tr><tr><td>December 11, 15:23 onward</td><td>Approved cleanup resumed; reviewed DNS/transport interruptions and added separately approved local continuity controls.</td><td>Check exact process start plus PID, live Azure state and original receipts before resuming.</td></tr><tr><td>December 11, 19:10</td><td>A community endpoint genuinely failed at the provider. One evidence-reviewed retry was approved, not fabricated as completion.</td><td>Lost responses and terminal provider failure need different handling.</td></tr><tr><td>December 11, 19:31</td><td>Reprioritized empty enclave parents before unrelated community endpoints.</td><td>Our initial conservative ordering delayed expensive-resource removal unnecessarily.</td></tr><tr><td>December 11, 20:00</td><td>First actual Bastion removal corroborated by exact-ID absence and inventory.</td><td>Report billable-service milestones, not ambiguous object counts.</td></tr><tr><td>December 11, 21:58</td><td>Seven enclave-parent deletions verified; one Bastion, one firewall and one VPN gateway still present.</td><td>Preserve the cutoff instead of silently turning an incomplete case study into success.</td></tr><tr><td>December 11, 22:36</td><td>All Bastions and VPN gateways absent in the saved scoped inventory; firewall remained while shared-parent cleanup continued.</td><td>A subset of expensive resources gone is progress, not full ARM or billing verification.</td></tr></tbody></table></div>"
+        },
+        {
+          "id": "mistakes",
+          "title": "Our avoidable mistakes",
+          "html": "<p><strong>Unnecessary dependency:</strong> waiting for every unrelated community endpoint before deleting empty enclaves delayed their Bastions. Official deletion conditions allowed earlier enclave-parent cleanup after connections, enclave endpoints and workloads were removed. The corrected sequence preserved scope and stayed sequential.</p><p><strong>Misleading progress:</strong> statements like many items deleted referred to logical connection objects, while the owner still saw the firewall and Bastions. Report each billable resource family separately with its observation time, plus active operation, current errors and independent removal/billing flags.</p><p><strong>Continuity assumptions:</strong> a detached local process was described too optimistically until a restart exposed the limitation. The private approved watchdog improved sign-in resumption but remained local, power/network/authentication dependent. The public controller deliberately makes no watchdog or reboot-resilience claim.</p><p><strong>Residual blind spot:</strong> logs linked to the lab existed outside captured hosted groups. The verifier had to follow actual target/storage/workspace references rather than only familiar group names. Discovering residuals never authorized direct changes to unrelated or managed resources.</p>"
+        },
+        {
+          "id": "duration",
+          "title": "Why cleanup was slow",
+          "html": "<p>Three contributors mattered: asynchronous provider cleanup, local execution/network interruptions and our avoidable sequence. Seven completed enclave-parent receipt intervals ranged from <strong>16.70 to 19.58 minutes</strong>. Those were controller-observed Deleting-to-verified-Deleted spans including polling/client delay, not pure provider execution measurements, an SLA or a forecast for the next lab.</p><p>Repeated parallel mutation attempts would not have fixed any of these safely. The supported response was evidence-first recovery, one controller, one mutation submission per captured operation, bounded/read-only observation and reviewed provider escalation.</p>"
+        },
+        {
+          "id": "acceptance",
+          "title": "What remains unproven",
+          "html": "<p>This public case study does not claim final removal, zero billing, a refund, a successful rebuild, application readiness or end-to-end traffic acceptance. The public parameterized scripts were compiled and locally tested, not live deployed to reproduce the experience.</p><p>The private lab used more operational recovery helpers than this public controller. Do not transfer its focused-test count or reviewed retry history into a claim that the new public tooling has the same coverage. Published test output describes only this repository's actual tests.</p>"
+        }
+      ]
+    },
+    {
+      "slug": "learning-lab",
+      "title": "Hands-on learning without another deployment",
+      "description": "Work through architecture, decision, network, code and incident exercises with revealable answers.",
+      "sections": [
+        {
+          "id": "objectives",
+          "title": "Use reasoning before resources",
+          "html": "<p>Each exercise can be completed using this website, public source and local mocked tests. No Azure resource needs to be created. For every answer, separate an observed fact, an assumption, a required approval and a test that would establish success.</p>"
+        },
+        {
+          "id": "exercise-1",
+          "title": "1. Select the smallest justified boundary",
+          "html": "<p>A team wants separate ownership and tagging for an app but shares the same trust boundary. Another team needs network isolation from that app. A third wants protection of data in use from the host. Which requirements call for a workload, an enclave or a different technology?</p><details><summary>Answer check</summary><p>A logical workload can organize application resource groups within an enclave. A distinct network trust boundary can justify another enclave after design review. Hardware-backed data-in-use protection is a confidential-computing question; the Enclave network/governance service does not substitute for it. Separate compliance, jurisdiction and tenant-isolation requirements as well.</p></details>"
+        },
+        {
+          "id": "exercise-2",
+          "title": "2. Trace the full network contract",
+          "html": "<p>Design a directed frontend-to-API path and an API-to-approved-external-service path. Identify source, endpoint, connection, protocol/port, source range, destination, DNS answer, route, listener, TLS and application authorization. State what is denied and how you would test both allowed and denied behavior.</p><details><summary>Answer check</summary><p>An enclave endpoint describes the internal destination; a community endpoint describes an external destination; a connection links the approved source. Neither creates the listener or proves DNS/TLS/identity. A reverse application path is separate where needed. Test a real transaction and an unapproved path, not just ARM state or a TCP socket.</p></details>"
+        },
+        {
+          "id": "exercise-3",
+          "title": "3. Explain a green deployment and a red verifier",
+          "html": "<p>The foundation is Succeeded. A strict eight-workload reference check observes nine workload associations. No application VM exists. Decide what can be claimed and what needs review.</p><details><summary>Answer check</summary><p>Claim historical ARM provisioning success only. Review ownership and the approved baseline; do not weaken the checker or delete an unexplained association to make it green. There is no application-readiness proof. Later explicit teardown approval changes the operating intent; do not rebuild an intentionally removed lab to satisfy its old verifier.</p></details>"
+        },
+        {
+          "id": "exercise-4",
+          "title": "4. Read the safety code and run its mocks",
+          "html": "<pre><code>python -m unittest discover -s tests\npwsh -NoProfile -File .\\tests\\Test-LabSafety.ps1</code></pre><p>Find the exact account check, group-marker check, empty-workload refusal, capture hash verification, deletion order, pagination guard and prior-attempt guard. Explain why a resource named similarly to a captured group must not match by prefix alone.</p><details><summary>Answer check</summary><p>The tests do not call Azure. Boundary matching requires an exact ID or a slash-delimited child, so a group with an added suffix is outside scope. Failed/partial evidence must stop. A passed mock establishes tested local behavior, not all service failure modes or a successful live teardown.</p></details>"
+        },
+        {
+          "id": "exercise-5",
+          "title": "5. Decide what a timeout means",
+          "html": "<p>Compare four observations: exact-ID ResourceNotFound plus complete successful inventory; target still Deleting; terminal Failed plus provider diagnostics; failed list with no returned rows. Decide whether to wait, reconcile, escalate or repeat a mutation.</p><details><summary>Answer check</summary><p>Corroborated absence permits a verified receipt, retaining prior failures, without another DELETE. Deleting means observe. Terminal provider failure needs review and escalation. A failed list proves nothing. None of these justifies an unlimited mutation-retry loop or direct deletion of managed child networking.</p></details>"
+        },
+        {
+          "id": "exercise-6",
+          "title": "6. Produce a defensible cost/cleanup handoff",
+          "html": "<p>At one recorded cutoff, zero logical connections remained while one firewall, one Bastion and one VPN gateway still existed. Later, Bastion/VPN counts reached zero but the firewall remained. Write a status with timestamps, resource families, current-operation evidence, interruptions and separate final-removal/billing flags.</p><details><summary>Answer check</summary><p>Do not merge two observations into an invented instant or report a connection count as billable-resource savings. A saved running phase is not a live process check. Require fresh full residual/protected-resource checks and later usage costs before closing. Already incurred charges and unrelated subscription services are separate.</p></details>"
+        },
+        {
+          "id": "capstone",
+          "title": "Capstone: design the next affordable learning session",
+          "html": "<p>State the learning objective, choose offline/light/full, name the cost owner and funded end time, list approvals and prerequisites, describe rollback/data backup, schedule supervised cleanup and define acceptance evidence. Prefer offline unless real control-plane behavior is necessary.</p><details><summary>Completion criteria</summary><p>Your plan distinguishes platform and application responsibilities, uses a complete flow/DNS/identity contract, preserves exact ownership, avoids service-managed shortcuts, treats capture as configuration only, budgets for asynchronous cleanup and does not claim a spending cap or guaranteed cost. A real application pilot still needs separate scope and approval.</p></details>"
+        }
+      ]
+    },
+    {
+      "slug": "references",
+      "title": "Sources, attribution and validation limits",
+      "description": "Trace Microsoft reference code, original learning material, slide-topic coverage and the difference between local validation and live Azure proof.",
+      "sections": [
+        {
+          "id": "source",
+          "title": "Microsoft source and local adaptations",
+          "html": "<p>The infrastructure is based on the public <a href=\"https://github.com/Azure/enclave/tree/0e8359bc8cca33109cfd1cbb82c2e42542d40dee\">Azure/enclave repository at the pinned revision</a>. <a href=\"https://github.com/Azure/enclave/blob/0e8359bc8cca33109cfd1cbb82c2e42542d40dee/quickstart-templates/azure-enclave-demo-env.bicep\">Full demo</a> and <a href=\"https://github.com/Azure/enclave/blob/0e8359bc8cca33109cfd1cbb82c2e42542d40dee/quickstart-templates/deploy-azure-enclave.bicep\">single-enclave deployment</a> remain Microsoft reference templates, under their <a href=\"https://github.com/Azure/enclave/blob/0e8359bc8cca33109cfd1cbb82c2e42542d40dee/LICENSE\">MIT license</a>.</p><p>The profile wrapper, safety controller, serial derivation, local tests, static-site builder and educational prose are local project additions. Original material is MIT-licensed by Benyamin. No Microsoft sponsorship or production certification is implied. No presentation artwork or unreviewed customer material is included.</p>"
+        },
+        {
+          "id": "reading",
+          "title": "Authoritative product reading",
+          "html": "<ul><li><a href=\"https://learn.microsoft.com/en-us/azure/enclave/\">Azure Enclave documentation index</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-azure-enclave\">product overview</a>.</li><li><a href=\"https://learn.microsoft.com/en-us/azure/enclave/shared-responsibility-model\">Shared responsibility</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-and-delete-logic\">creation/deletion conditions</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-pricing\">pricing model</a>.</li><li><a href=\"https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability\">Current quotas and regional availability</a>; recheck before every live session.</li><li><a href=\"https://learn.microsoft.com/en-us/azure/enclave/understand-domain-name-service\">DNS</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/connect-enclave-existing-landing-zone-transit-hub\">landing-zone integration</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/maintenance-mode\">maintenance</a>.</li><li><a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-approvals\">Approvals</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/role-based-access-controls\">RBAC</a>. Availability and preview/support status must be checked in current documentation, not assumed from an older deck.</li></ul><p>Exact service lists, limits, previews, pricing, region support and diagnostics behavior can change. Topic chapters distinguish design guidance from a current support commitment.</p>"
+        },
+        {
+          "id": "coverage",
+          "title": "Presentation coverage and privacy",
+          "html": "<p>The <a href=\"content-map.html\">94-slide topic map</a> records each slide's learning destination and whether repeated ideas were merged or identifying context redacted. Technical ideas and useful speaker-note reasoning were rewritten, not dumped as a slide transcript. The original PowerPoint is never published.</p><p>The published site is a curated educational account, not a sanitized raw export or audit-log archive. Private tenant/subscription IDs, generated resource identities, customer context, contact details, internal links, financial amounts and recovery packages remain excluded. Repository checks supplement human review; no regex scanner guarantees removal of every possible sensitive fact.</p>"
+        },
+        {
+          "id": "validation",
+          "title": "What the validation does and does not establish",
+          "html": "<p>The project includes standard-library Python tests, isolated PowerShell safety mocks, Bicep compilation, dependency-only integrity checks, page/link/anchor checks, private-data patterns and desktop/mobile browser/search validation. The website build report records its own generated-page hashes and layout results without publishing local workstation paths.</p><p>Bicep may warn that Mission resource type metadata is unavailable; a successful compile is not full provider/schema validation. An IaC scanner can also have limited coverage of Mission and service-managed internals. Reference/demo security choices must be reviewed, not silently equated with hardened production controls.</p><p>No live Azure deployment, destructive teardown or successful rebuild is performed by website CI. There are no Azure credentials in the workflow. Live testing is deliberately separate because it incurs cost and requires explicit approval. Current private-lab state is not queried by the public website, and its dated case study does not certify final removal or billing reduction.</p>"
+        }
+      ]
+    }
+  ]
+}

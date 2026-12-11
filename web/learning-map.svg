@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="570" viewBox="0 0 1100 570" role="img" aria-labelledby="title description">
+  <title id="title">A learning map of an Azure Enclave community</title>
+  <desc id="description">A community contains two illustrative enclave boundaries. Each has logical workload associations pointing to application resource groups. Community endpoints describe external destinations; connections grant directed access. This is a conceptual map, not the deployed lab topology.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0069b9"/></marker>
+    <style>text{font-family:Segoe UI,Arial,sans-serif;fill:#152c46}.label{font-size:21px;font-weight:700}.small{font-size:17px}.note{font-size:15px;fill:#53687d}.line{stroke:#0069b9;stroke-width:2;fill:none;marker-end:url(#arrow)}</style>
+  </defs>
+  <rect x="1" y="1" width="1098" height="568" rx="15" fill="#fff" stroke="#d7e3ed"/>
+  <text x="35" y="43" class="label">Community: shared platform ownership and policy</text>
+  <text x="35" y="72" class="note">Conceptual relationships, not a physical packet-path or an exact light/full lab diagram</text>
+  <rect x="35" y="100" width="1030" height="330" rx="14" fill="#f5f8fc" stroke="#83a9ca" stroke-dasharray="7 5"/>
+  <rect x="65" y="135" width="435" height="260" rx="12" fill="#eaf3ff" stroke="#0069b9"/>
+  <text x="90" y="173" class="label">Enclave A</text>
+  <text x="90" y="200" class="small">Network boundary / managed platform</text>
+  <rect x="90" y="228" width="385" height="60" rx="8" fill="#fff" stroke="#8eb2d0"/>
+  <text x="110" y="254" class="small">Logical workload association</text>
+  <text x="110" y="276" class="note">Application ownership is still your responsibility</text>
+  <path d="M282 290V317" class="line"/>
+  <rect x="90" y="323" width="385" height="47" rx="8" fill="#fff" stroke="#8eb2d0"/>
+  <text x="110" y="353" class="small">Linked application resource group(s)</text>
+  <rect x="600" y="135" width="435" height="260" rx="12" fill="#e5f5ee" stroke="#18836d"/>
+  <text x="625" y="173" class="label">Enclave B</text>
+  <text x="625" y="200" class="small">A different network trust boundary</text>
+  <rect x="625" y="228" width="385" height="60" rx="8" fill="#fff" stroke="#8cbbae"/>
+  <text x="645" y="254" class="small">Enclave endpoint</text>
+  <text x="645" y="276" class="note">Describes an internal destination, not a listener</text>
+  <path d="M502 255H621" class="line"/>
+  <text x="550" y="306" text-anchor="middle" class="note">Explicit</text>
+  <text x="550" y="327" text-anchor="middle" class="note">directed</text>
+  <text x="550" y="348" text-anchor="middle" class="note">connection</text>
+  <text x="625" y="349" class="note">DNS + routing + TLS + identity still matter</text>
+  <rect x="35" y="455" width="1030" height="80" rx="10" fill="#fff3d8" stroke="#d5a12b"/>
+  <text x="58" y="486" class="small">Community endpoint: describes an external destination; a connection authorizes access.</text>
+  <text x="58" y="514" class="note">Empty application groups do not stop managed platform charges. No application server is implied here.</text>
+</svg>

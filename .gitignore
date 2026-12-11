@@ -1,0 +1,13 @@
+.lab/
+.azure/
+.cache/
+__pycache__/
+*.pyc
+*.pptx
+*.ppt
+*.zip
+*.log
+.env
+.env.*
+!.env.example
+site/
