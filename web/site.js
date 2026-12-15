@@ -4,6 +4,21 @@ const updateMenu = () => { if (menu) menu.open = desktop.matches; };
 desktop.addEventListener("change", updateMenu);
 updateMenu();
 
+const themeButton = document.getElementById("theme-toggle");
+const updateThemeButton = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeButton.textContent = dark ? "Light" : "Dark";
+  themeButton.setAttribute("aria-label", `Switch to ${dark ? "light" : "dark"} theme`);
+};
+themeButton.hidden = false;
+updateThemeButton();
+themeButton.addEventListener("click", () => {
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("enclave-theme", theme); } catch { /* Offline storage may be unavailable. */ }
+  updateThemeButton();
+});
+
 document.querySelectorAll("pre").forEach((pre) => {
   const code = pre.querySelector("code");
   if (!code) return;
@@ -28,56 +43,153 @@ document.querySelectorAll("pre").forEach((pre) => {
   });
 });
 
+const searchRoot = document.querySelector(".search");
 const search = document.getElementById("site-search");
+const panel = document.getElementById("search-panel");
 const results = document.getElementById("search-results");
 const status = document.getElementById("search-status");
+const summary = document.getElementById("search-summary");
+const closeSearch = () => {
+  panel.hidden = true;
+  search.setAttribute("aria-expanded", "false");
+};
 const updateSearch = () => {
   const query = search.value.trim().toLowerCase();
   results.replaceChildren();
   if (!query) {
-    results.hidden = true;
+    closeSearch();
     status.textContent = "Search stays in your browser. No queries are sent anywhere.";
     return;
   }
   const words = query.split(/\s+/);
-  const matches = (window.SEARCH_INDEX || []).filter((entry) => {
-    const text = `${entry.title} ${entry.text}`.toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
-  for (const match of matches.slice(0, 12)) {
+  const matches = (window.SEARCH_INDEX || []).map((entry) => {
+    const title = entry.title.toLowerCase();
+    const chapter = entry.chapter.toLowerCase();
+    const text = `${title} ${chapter} ${entry.text}`.toLowerCase();
+    const score = (title.includes(query) ? 40 : 0) + words.reduce(
+      (sum, word) => sum + (title.includes(word) ? 12 : 0) + (chapter.includes(word) ? 5 : 0), 0);
+    return { entry, score, matches: words.every((word) => text.includes(word)) };
+  }).filter((match) => match.matches).sort((a, b) => b.score - a.score);
+  for (const { entry } of matches.slice(0, 10)) {
     const li = document.createElement("li");
     const link = document.createElement("a");
-    link.href = match.url;
-    link.textContent = match.title;
+    link.href = entry.url;
+    const title = document.createElement("span");
+    title.className = "search-title";
+    title.textContent = entry.title;
+    const metadata = document.createElement("span");
+    metadata.className = "search-meta";
+    metadata.textContent = `${entry.group} / ${entry.chapter}`;
+    const excerpt = document.createElement("span");
+    excerpt.className = "search-excerpt";
+    const start = Math.max(0, entry.text.toLowerCase().indexOf(words[0]) - 36);
+    excerpt.textContent = `${start ? "..." : ""}${entry.text.slice(start, start + 140)}${entry.text.length > start + 140 ? "..." : ""}`;
+    link.append(title, metadata, excerpt);
     li.append(link);
     results.append(li);
   }
   results.hidden = matches.length === 0;
-  status.textContent = `${matches.length} matching chapters${matches.length > 12 ? "; first 12 shown" : ""}.`;
+  panel.hidden = false;
+  search.setAttribute("aria-expanded", "true");
+  status.textContent = matches.length
+    ? `${matches.length} matching sections${matches.length > 10 ? "; first 10 shown" : ""}.`
+    : "No matching sections. Try fewer words or browse the topic library.";
+  summary.textContent = status.textContent;
 };
 search.addEventListener("input", updateSearch);
+search.addEventListener("focus", updateSearch);
+searchRoot.addEventListener("focusout", (event) => {
+  if (!searchRoot.contains(event.relatedTarget)) closeSearch();
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!searchRoot.contains(event.target)) closeSearch();
+});
+searchRoot.addEventListener("keydown", (event) => {
+  const links = [...results.querySelectorAll("a")];
+  if (event.key === "Escape") {
+    event.preventDefault();
+    search.focus();
+    closeSearch();
+  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    if (panel.hidden) updateSearch();
+    const index = links.indexOf(document.activeElement);
+    const next = index + (event.key === "ArrowDown" ? 1 : -1);
+    if (next < 0) search.focus();
+    else if (links.length) links[Math.min(next, links.length - 1)].focus();
+  } else if (event.key === "Enter" && event.target === search && !panel.hidden && links.length) {
+    event.preventDefault();
+    links[0].click();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  const editing = event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable]");
+  if (((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") ||
+      (!editing && !event.ctrlKey && !event.metaKey && !event.altKey && event.key === "/")) {
+    event.preventDefault();
+    search.focus();
+    search.select();
+    updateSearch();
+  }
+});
 updateSearch();
 
-if (new URLSearchParams(location.search).has("validate")) {
-  window.addEventListener("load", () => {
-    search.value = "community";
-    updateSearch();
-    const hasMatches = results.children.length > 0;
-    search.value = "__no_matching_jumpstart_content__";
-    updateSearch();
-    const hasNoMatches = results.hidden && results.children.length === 0;
-    search.value = "";
-    updateSearch();
-    const report = {
-      viewportWidth: innerWidth,
-      documentWidth: document.documentElement.scrollWidth,
-      headingCount: document.querySelectorAll("h1").length,
-      searchWorks: hasMatches && hasNoMatches && results.hidden,
-    };
-    const marker = document.createElement("pre");
-    marker.id = "documentation-layout-validation";
-    marker.hidden = true;
-    marker.textContent = JSON.stringify(report);
-    document.body.append(marker);
+const topicFilter = document.getElementById("topic-filter");
+if (topicFilter) {
+  const buttons = [...document.querySelectorAll("[data-topic-filter]")];
+  const cards = [...document.querySelectorAll(".topic-card")];
+  const requested = new URLSearchParams(location.search).get("group");
+  let group = buttons.some((button) => button.dataset.topicFilter === requested) ? requested : "all";
+  const updateTopics = () => {
+    const words = topicFilter.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    buttons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.topicFilter === group)));
+    let count = 0;
+    cards.forEach((card) => {
+      card.hidden = (group !== "all" && card.dataset.topicGroup !== group) ||
+        !words.every((word) => card.dataset.topicSearch.includes(word));
+      if (!card.hidden) count++;
+    });
+    document.getElementById("topic-count").textContent = `${count} of ${cards.length} topics`;
+    document.getElementById("topic-empty").hidden = count !== 0;
+  };
+  buttons.forEach((button) => button.addEventListener("click", () => {
+    group = button.dataset.topicFilter;
+    updateTopics();
+  }));
+  topicFilter.addEventListener("input", updateTopics);
+  document.getElementById("clear-topics").addEventListener("click", () => {
+    group = "all";
+    topicFilter.value = "";
+    updateTopics();
+    topicFilter.focus();
   });
+  updateTopics();
 }
+
+const sections = [...document.querySelectorAll(".lesson-content > section")];
+const sectionLinks = [...document.querySelectorAll(".toc a")];
+const progress = document.getElementById("reading-progress");
+let readingFrame = false;
+const updateReading = () => {
+  readingFrame = false;
+  const offset = document.querySelector(".topbar").getBoundingClientRect().bottom + 32;
+  const current = sections.filter((section) => section.getBoundingClientRect().top <= offset).at(-1) || sections[0];
+  sectionLinks.forEach((link) => {
+    if (link.hash === `#${current?.id}`) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  if (progress && sections.length) {
+    const top = sections[0].getBoundingClientRect().top;
+    const bottom = sections.at(-1).getBoundingClientRect().bottom;
+    const percent = Math.round(Math.max(0, Math.min(100, (offset - top) / Math.max(1, bottom - top - innerHeight + offset) * 100)));
+    progress.value = percent;
+    progress.textContent = `${percent}%`;
+  }
+};
+const scheduleReading = () => {
+  if (!readingFrame) { readingFrame = true; requestAnimationFrame(updateReading); }
+};
+window.addEventListener("scroll", scheduleReading, { passive: true });
+window.addEventListener("resize", scheduleReading);
+window.addEventListener("load", scheduleReading);
+updateReading();

@@ -11,6 +11,34 @@ spec.loader.exec_module(module)
 
 
 class SiteTests(unittest.TestCase):
+    def test_topic_groups_cover_every_chapter_once_and_preserve_destinations(self):
+        chapters = module.load_chapters()
+        grouped = [slug for _, _, slugs in module.TOPIC_GROUPS for slug in slugs]
+        self.assertCountEqual(grouped, [chapter["slug"] for chapter in chapters])
+        self.assertEqual(len(grouped), len(set(grouped)))
+        self.assertEqual([chapter["slug"] for chapter in chapters], grouped)
+        home = module.page(chapters[0], chapters, "test")
+        self.assertEqual(home.count('class="topic-card"'), len(chapters))
+        for chapter in chapters:
+            html = module.page(chapter, chapters, "test")
+            self.assertIn(f'href="{chapter["slug"]}.html" aria-current="page"', html)
+            for section in chapter["sections"]:
+                self.assertIn(f'id="{section["id"]}"', html)
+        self.assertLess(home.index('get("scoutTheme")'), home.index('src="site.js?'))
+        self.assertIn('html[data-theme="dark"]', home)
+
+    def test_search_indexes_section_headings_and_text_with_existing_deep_links(self):
+        chapters = module.load_chapters()
+        entries = module.build_search_index(chapters)
+        expected = [(chapter, section) for chapter in chapters for section in chapter["sections"]]
+        self.assertEqual(len(entries), len(expected))
+        for entry, (chapter, section) in zip(entries, expected):
+            self.assertEqual(entry["url"], f'{chapter["slug"]}.html#{section["id"]}')
+            self.assertEqual(entry["title"], section["title"])
+            self.assertEqual(entry["chapter"], chapter["title"])
+            self.assertTrue(entry["group"])
+        self.assertTrue(any("TAUserDoesNotHavePermissions" in entry["text"] for entry in entries))
+
     def test_broken_anchor_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

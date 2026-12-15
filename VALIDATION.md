@@ -1,5 +1,114 @@
 # Validation record and limits
 
+## December 15, 2026: minimal optional lite profile
+
+The opt-in `lite` profile reuses the pinned community module and a local
+enclave adaptation with the documented `bastionEnabled: false` setting. It omits
+sample endpoints, connections, transit and application compute. Existing `light`
+and `full` behavior and the `light` default remain unchanged. The compiled-template
+check asserts exactly two control groups, one community, one small enclave and
+one empty workload association, including the enclave's community dependency and
+Bastion-off property. Negative checks rejected an accidental VM and accidental
+Bastion re-enablement.
+
+| Check | Observed result |
+|---|---|
+| Bicep compilation | Exit 0; upstream Mission BCP081 metadata warnings remain. |
+| Compiled lite topology | Passed `tests\Test-LiteTemplate.ps1`; also runs in CI without Azure credentials. |
+| Dependency-only serialization | 76 added dependencies; resource content preserved across all three conditional profiles. |
+| Python tests / mocked safety checks | 11 tests / 27 checks passed. |
+| Website and JavaScript | Site/link/privacy checks and syntax checks for runtime/browser scripts passed. |
+| Checkov 3.4.14 | Bicep and compiled ARM scans both exit 0, but **zero resources/policies checked**. Not a security pass. |
+
+Pricing research used the official Enclave pricing/onboarding/FAQ pages and the
+public Azure retail API, not private bills. The public commercial Enclave meter
+was USD 1.67/hour, excluding managed infrastructure and usage. Omitting sample
+connectivity simplifies the topology; it does not demonstrate savings over the
+original single-enclave light track. A create-only what-if does not enumerate
+all service-side effects, including shared Network Watcher permission setup.
+
+### Separate live attempt: partial provisioning, not a successful lite acceptance
+
+The first immutable plan used Bastion **on**. The final local enclave adaptation
+sets it **off**; that final configuration was not live deployed. Further live
+testing ended rather than broadening subscription monitoring permissions.
+
+The create-only preview contained five declared creates: two control groups,
+one community, one enclave and one workload. The partial pre-removal capture
+instead observed 24 ARM resource objects (resource groups/deployment records
+excluded): 23 inside four scoped groups plus one externally hosted linked
+flow log. There were one community, one enclave and one provider-created
+dedicated hub, but no workload. Counts are an observation of this incomplete
+Bastion-on attempt, not a complete-profile footprint or cost comparison.
+
+The community, regional hub and enclave eventually reported `Succeeded`, but
+during the trial the flow log remained `Failed` with `TAUserDoesNotHavePermissions`.
+The failed Activity Log caller matched the verified Mission service principal;
+the CLI caller's Owner role did not establish the application's permissions.
+A later successful Activity Log event did not establish flow-log recovery.
+Resource Health availability was unavailable for this resource type; application
+traffic, telemetry ingestion and billing were not verified.
+
+Only the owned ARM deployments were cancelled. A late provider-created hub
+invalidated the first capture; the removal preflight refused before DELETE.
+The reviewed fresh capture included the hub, and `Remove -WhatIf` passed before
+supported Mission-parent deletion was submitted.
+
+**Final verification, December 15 at 23:07 UTC:** all three captured Mission
+owners are absent, zero lab resources remain, direct watcher-child enumeration
+found zero linked flow logs, and all 72 protected resources/nine pre-existing
+groups remain. The exact newly-created watcher grant was deleted once and its
+absence verified; no Mission watcher assignment remains, and other assignments
+observed before revocation remain present. Two empty control groups, provider
+registration and deployment records are retained as approved. Billing and
+soft-deleted/retained-data costs are not established by ARM absence.
+
+Each owner deletion encountered exact-ID NotFound before generic inventory
+converged. All three read conflicts stopped mutation; read-only reconciliation
+resumed the original journal without another DELETE. Exactly one DELETE was
+accepted for each Enclave, pooled hub and Community. Acceptance-to-first-verified
+absence was 22.67, 28.78 and 8.25 minutes respectively; submission-to-ARM
+verification was 118.79 minutes and submission-to-final/grant verification
+120.98 minutes. These intervals include CLI, polling and operator review, not
+just provider execution or billed time.
+
+Two live-discovered local defects now have focused mocked regression checks:
+authoritative child-collection records replace generic inventory stubs without
+losing properties; explicit script-block property reads remain accurate under
+PowerShell 7.7 `-WhatIf`. Default ownership, nonempty-workload, provider-failure,
+capture-integrity and single-submission guards remain.
+
+See the course's [experiment and statistics](https://bfamili.github.io/Azure-Enclave-Jumpstart/field-notes.html#lite-experiment).
+Raw captures, identifiers, operation receipts and screenshots remain private.
+
+### Learning experience redesign
+
+All 23 chapter URLs and existing section anchors remain. Five mutually exclusive
+topic groups cover every chapter, with three suggested paths, a filterable topic
+library and ranked section-level search. Search results retain chapter/group
+context and link directly to the matched section. The site remains
+standard-library Python plus local CSS/JavaScript: no framework, CDN, account,
+server or Azure deployment is needed.
+
+The browser runner exercises all 23 pages at 1680px and 390px: 46 passing cases,
+each checking both light/dark themes, readable light print colors from dark
+mode, search matches/no matches, arrow/Escape/
+Ctrl+K handling, active grouped navigation, responsive menus and visible anchor
+targets. Homepage cases also exercise group/text filters, the empty state and
+clear/reset. Additional representative checks include a 320px narrow phone,
+900px tablet and group-filter deep links. The runner fails on uncaught page
+JavaScript errors. These checks are
+not a full accessibility audit or a claim about every browser/device.
+
+Theme variables are defined once in `web\theme.css` and inlined before page
+styles; versioned local CSS/JavaScript keep a newly built page's assets coherent.
+Theme preferences stay in browser storage when available. Search and reading
+progress have no telemetry. Print uses the light palette even when reading dark.
+The build report records topic-group/search-section counts alongside per-page
+hashes and the actual interaction results.
+
+## Historical publication validation
+
 Local checks recorded on December 11, 2026. This is not a live Azure
 deployment, removal, rebuild, compliance assessment or production-readiness claim.
 
@@ -23,11 +132,13 @@ single-submission behavior after interrupted waits, real serialized-capture
 verification, file tampering, path traversal, external linked flow-log residue,
 missing protected baseline resources and ARM/billing separation.
 
-The public entry-point's entire live interaction, RBAC/feature/region behavior,
-reboot interruptions, provider failures and all current what-if diagnostic
-shapes have **not** been integration-tested in Azure. The private case study used
-different operational recovery helpers; its success/failure history is not a
-test result for these new scripts. There is no public unattended cleanup worker.
+The December 11 record did not integration-test the public entry point in Azure.
+The separate December 15 trial exercises selected partial-lab lifecycle paths,
+not the complete interaction matrix, final Bastion-off topology, all RBAC/
+feature/region behavior, reboot interruptions or every provider/what-if failure.
+The earlier private case used different recovery helpers; its success/failure
+history is not a test result for these scripts. There is no public unattended
+cleanup worker.
 
 ## Important scanner coverage gap
 
@@ -53,7 +164,8 @@ Demo endpoint rules and identity ports are not a production security baseline.
 Before any real application or production use, obtain a supported provider/
 template review and meaningful network, identity, diagnostics, encryption,
 policy and data-classification validation. No such security gate is claimed
-complete, and no Azure deployment was performed for publication.
+complete. Website builds and publication never deploy a lab; the separately
+approved December 15 live trial and its limitations are recorded above.
 
 ## Reproduce the site checks
 

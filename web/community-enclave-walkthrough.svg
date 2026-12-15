@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">Reading Community and Enclave resource views</title>
+  <desc id="description">Original learning schematic, not a portal screenshot. The Community view describes shared address space, policy and enclave membership. The Enclave view describes a network boundary, its community link, subnets and workload associations. Verify the desired Bastion-off setting through the API and actual inventory, rather than assuming a portal form or green provisioning status proves application health or stopped billing.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#0078d4"/></marker>
+    <style>text{font-family:Segoe UI,Arial,sans-serif;fill:#000}.title{font-size:28px;font-weight:700}.heading{font-size:24px;font-weight:700}.body{font-size:20px}.note{font-size:17px}</style>
+  </defs>
+  <text x="30" y="52" class="title">Community and Enclave: two different operating contracts</text>
+  <text x="30" y="93" class="note">Original learning schematic with fictional names. Not an Azure Portal screenshot or live account export.</text>
+  <rect x="30" y="140" width="520" height="370" rx="12" fill="none" stroke="#0078d4" stroke-width="2"/>
+  <rect x="45" y="155" width="490" height="65" rx="8" fill="#cfe4fa" stroke="#0078d4"/>
+  <text x="65" y="197" class="heading">1. Community / cmt-example</text>
+  <text x="60" y="265" class="body">Overview: state, address space, resources</text>
+  <text x="60" y="310" class="body">Configuration: community address ranges</text>
+  <text x="60" y="355" class="body">Manage: enclaves, endpoints, connections</text>
+  <text x="60" y="400" class="body">Hubs and approvals are separate controls</text>
+  <text x="60" y="470" class="note">Shared policy and platform boundary</text>
+  <path d="M555 322H642" fill="none" stroke="#0078d4" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="600" y="294" text-anchor="middle" class="note">member</text>
+  <rect x="650" y="140" width="520" height="370" rx="12" fill="none" stroke="#107c10" stroke-width="2"/>
+  <rect x="665" y="155" width="490" height="65" rx="8" fill="#dff6dd" stroke="#107c10"/>
+  <text x="685" y="197" class="heading">2. Enclave / ve-example</text>
+  <text x="680" y="265" class="body">Overview: community link and resources</text>
+  <text x="680" y="310" class="body">Subnets: allocated network boundaries</text>
+  <text x="680" y="355" class="body">Workloads: resource-group associations</text>
+  <text x="680" y="400" class="body">Maintenance and approvals: change control</text>
+  <text x="680" y="470" class="note">Network isolation is not application readiness</text>
+  <rect x="30" y="550" width="1140" height="145" rx="10" fill="#fff4ce" stroke="#f7630c"/>
+  <text x="55" y="590" class="body">3. Read the UI, then verify the API and actual inventory</text>
+  <text x="55" y="630" class="note">Lite's desired setting is bastionEnabled = false. Never delete its managed Bastion directly.</text>
+  <text x="55" y="665" class="note">Provisioning success, working application traffic, resource removal and billing are different evidence.</text>
+  <text x="30" y="735" class="note">Portal menus and API versions can differ. This is a read-only learning route, not a configuration runbook.</text>
+</svg>

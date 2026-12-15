@@ -1,0 +1,26 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "copilot",
+  "elements": [
+    {"id":"title","type":"text","x":30,"y":20,"width":1140,"height":70,"text":"Community and Enclave: two different operating contracts","fontSize":28,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"},
+    {"id":"subtitle","type":"text","x":30,"y":90,"width":1140,"height":45,"text":"Original learning schematic with fictional names. Not a portal screenshot or live account export.","fontSize":17,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"},
+    {"id":"community-frame","type":"rectangle","x":30,"y":140,"width":520,"height":370,"strokeColor":"#0078D4","backgroundColor":"transparent","fillStyle":"solid","strokeWidth":2,"roundness":{"type":3}},
+    {"id":"community-heading-box","type":"rectangle","x":45,"y":155,"width":490,"height":65,"strokeColor":"#0078D4","backgroundColor":"#CFE4FA","fillStyle":"solid","strokeWidth":1,"roundness":{"type":3},"boundElements":[{"type":"text","id":"community-heading"}]},
+    {"id":"community-heading","type":"text","x":65,"y":165,"width":450,"height":60,"text":"1. Community / cmt-example","fontSize":24,"fontFamily":2,"strokeColor":"#000000","textAlign":"center","verticalAlign":"middle","containerId":"community-heading-box"},
+    {"id":"community-body","type":"text","x":60,"y":240,"width":470,"height":200,"text":"Overview: state, address space, resources\nConfiguration: community address ranges\nManage: enclaves, endpoints, connections\nHubs and approvals are separate controls","fontSize":20,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"},
+    {"id":"community-footer","type":"text","x":60,"y":450,"width":470,"height":45,"text":"Shared policy and platform boundary","fontSize":17,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"},
+    {"id":"membership","type":"arrow","x":555,"y":322,"width":87,"height":0,"strokeColor":"#0078D4","strokeWidth":2,"points":[[0,0],[87,0]],"startBinding":{"elementId":"community-frame","focus":0,"gap":5},"endBinding":{"elementId":"enclave-frame","focus":0,"gap":8},"endArrowhead":"arrow"},
+    {"id":"membership-label","type":"text","x":550,"y":270,"width":100,"height":45,"text":"member","fontSize":17,"fontFamily":2,"strokeColor":"#000000","textAlign":"center","verticalAlign":"top"},
+    {"id":"enclave-frame","type":"rectangle","x":650,"y":140,"width":520,"height":370,"strokeColor":"#107C10","backgroundColor":"transparent","fillStyle":"solid","strokeWidth":2,"roundness":{"type":3}},
+    {"id":"enclave-heading-box","type":"rectangle","x":665,"y":155,"width":490,"height":65,"strokeColor":"#107C10","backgroundColor":"#DFF6DD","fillStyle":"solid","strokeWidth":1,"roundness":{"type":3},"boundElements":[{"type":"text","id":"enclave-heading"}]},
+    {"id":"enclave-heading","type":"text","x":685,"y":165,"width":450,"height":60,"text":"2. Enclave / ve-example","fontSize":24,"fontFamily":2,"strokeColor":"#000000","textAlign":"center","verticalAlign":"middle","containerId":"enclave-heading-box"},
+    {"id":"enclave-body","type":"text","x":680,"y":240,"width":470,"height":200,"text":"Overview: community link and resources\nSubnets: allocated network boundaries\nWorkloads: resource-group associations\nMaintenance and approvals: change control","fontSize":20,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"},
+    {"id":"enclave-footer","type":"text","x":680,"y":450,"width":470,"height":45,"text":"Network isolation is not application readiness","fontSize":17,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"},
+    {"id":"verification-box","type":"rectangle","x":30,"y":550,"width":1140,"height":145,"strokeColor":"#F7630C","backgroundColor":"#FFF4CE","fillStyle":"solid","strokeWidth":1,"roundness":{"type":3}},
+    {"id":"verification-text","type":"text","x":55,"y":565,"width":1090,"height":128,"text":"3. Read the UI, then verify the API and actual inventory\nLite: bastionEnabled = false. Never delete managed Bastion directly.\nProvisioning, application traffic, removal and billing are different evidence.","fontSize":17,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"},
+    {"id":"footer","type":"text","x":30,"y":710,"width":1140,"height":45,"text":"Portal menus and API versions can differ. A read-only learning route, not a configuration runbook.","fontSize":17,"fontFamily":2,"strokeColor":"#000000","textAlign":"left","verticalAlign":"top"}
+  ],
+  "appState": {"viewBackgroundColor":"#ffffff"},
+  "files": {}
+}

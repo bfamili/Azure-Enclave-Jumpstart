@@ -1,7 +1,7 @@
 targetScope = 'subscription'
 
-@description('Light is one enclave without optional transit; Full is the eight-enclave reference. Neither is free.')
-@allowed(['light', 'full'])
+@description('Lite disables optional Bastion and sample connectivity; Light preserves the single-enclave quickstart; Full is the eight-enclave reference. None is free.')
+@allowed(['lite', 'light', 'full'])
 param profile string = 'light'
 
 @description('Short lowercase prefix for a new disposable lab.')
@@ -79,6 +79,17 @@ module light '../.cache/azure-enclave/quickstart-templates/deploy-azure-enclave.
     workloadResourceGroupName: 'rg-${prefix}-workload-${suffix}'
     appendUniqueNameSuffix: false
     deployTransitHub: false
+    tags: tags
+  }
+}
+
+module lite './modules/lite.bicep' = if (profile == 'lite') {
+  name: 'enclave-lite-local'
+  params: {
+    prefix: prefix
+    suffix: suffix
+    location: location
+    addressSpace: addressSpace
     tags: tags
   }
 }

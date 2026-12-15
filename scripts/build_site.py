@@ -6,6 +6,7 @@ import hashlib
 from html import escape
 from html.parser import HTMLParser
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -18,6 +19,44 @@ from xml.etree import ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 REPO = "https://github.com/bfamili/Azure-Enclave-Jumpstart"
+TOPIC_GROUPS = (
+    ("start", "Start & decide", ("index", "overview", "qualification")),
+    ("design", "Design & connect", ("architecture", "object-model", "network-design",
+                                   "connectivity", "hybrid-integration", "hybrid-dns")),
+    ("operate", "Secure & operate", ("identity-access", "governance", "service-catalog",
+                                    "operations", "migration-recovery", "production-readiness")),
+    ("practise", "Build & practise", ("lifecycle-cost", "build-lab", "learning-lab",
+                                     "remove-lab", "rebuild-lab", "field-notes")),
+    ("sources", "Sources & coverage", ("references", "content-map")),
+)
+TOPIC_LABELS = {
+    "index": "Start here", "overview": "What is Azure Enclave?", "qualification": "Is Enclave a fit?",
+    "architecture": "Architecture", "object-model": "Objects & ownership",
+    "lifecycle-cost": "Costs & lifecycle", "network-design": "Network design",
+    "connectivity": "Endpoints & connections", "hybrid-integration": "Hybrid integration",
+    "hybrid-dns": "DNS", "service-catalog": "Service catalog", "identity-access": "Identity & access",
+    "governance": "Governance", "build-lab": "Build a lab", "operations": "Day-2 operations",
+    "migration-recovery": "Migration & recovery", "production-readiness": "Production readiness",
+    "remove-lab": "Remove a lab", "rebuild-lab": "Rebuild a lab",
+    "field-notes": "Field notes & statistics", "learning-lab": "Hands-on exercises",
+    "references": "Sources & limits", "content-map": "Topic coverage",
+}
+THEME_SCRIPT = """<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+  try {
+    const requested = new URLSearchParams(window.location.search).get("scoutTheme");
+    const saved = localStorage.getItem("enclave-theme");
+    if (!requested && ["light", "dark"].includes(saved)) document.documentElement.setAttribute("data-theme", saved);
+  } catch {}
+  if (!["light", "dark"].includes(document.documentElement.getAttribute("data-theme"))) {
+    document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }
+</script>"""
 
 
 def load_chapters(root=ROOT):
@@ -53,51 +92,120 @@ def load_chapters(root=ROOT):
                       '<div class="table-wrap"><table><thead><tr><th>Slide</th><th>Sanitized topic</th><th>Treatment</th><th>Learning destination</th></tr></thead><tbody>'
                       + "".join(rows) + "</tbody></table></div>"}],
     })
-    order = [
-        "index", "overview", "qualification", "architecture", "object-model", "lifecycle-cost",
-        "network-design", "connectivity", "hybrid-integration", "hybrid-dns", "service-catalog",
-        "identity-access", "governance", "build-lab", "operations", "migration-recovery",
-        "production-readiness", "remove-lab", "rebuild-lab", "field-notes", "learning-lab", "references", "content-map",
-    ]
-    return sorted(chapters, key=lambda chapter: order.index(chapter["slug"]) if chapter["slug"] in order else len(order))
+    grouped = [slug for _, _, slugs in TOPIC_GROUPS for slug in slugs]
+    if len(grouped) != len(set(grouped)) or set(grouped) != {chapter["slug"] for chapter in chapters}:
+        raise ValueError("Every chapter must belong to exactly one topic group")
+    return sorted(chapters, key=lambda chapter: grouped.index(chapter["slug"]))
+
+
+def topic_group(slug):
+    return next(group for group in TOPIC_GROUPS if slug in group[2])
+
+
+def topic_catalog(chapters):
+    group_slugs = {key: slugs for key, _, slugs in TOPIC_GROUPS}
+    paths = (
+        ("Understand the essentials", "Learn what Enclave owns, when it fits and how its objects relate.",
+         ("overview", "qualification", "architecture", "object-model")),
+        ("Design a connected boundary", "Work through ownership, architecture, networking and hybrid DNS.",
+         group_slugs["design"]),
+        ("Practise without surprises", "Start offline; understand cost, run exercises and plan supported cleanup.",
+         group_slugs["practise"]),
+    )
+    path_cards = "".join(
+        f'<a class="path-card" href="{slugs[0]}.html"><span class="eyebrow">{len(slugs)} topics / suggested path</span>'
+        f'<h3>{escape(title)}</h3><p>{escape(description)}</p><span class="card-action">Start learning &rarr;</span></a>'
+        for title, description, slugs in paths
+    )
+    filters = '<button type="button" data-topic-filter="all" aria-pressed="true">All topics</button>' + "".join(
+        f'<button type="button" data-topic-filter="{key}" aria-pressed="false">{escape(label)}</button>'
+        for key, label, _ in TOPIC_GROUPS
+    )
+    cards = []
+    for chapter in chapters:
+        slug = chapter["slug"]
+        key, label, _ = topic_group(slug)
+        searchable = escape(f'{TOPIC_LABELS[slug]} {chapter["title"]} {chapter["description"]} {label}'.lower(), quote=True)
+        cards.append(f'<a class="topic-card" href="{slug}.html" data-topic-group="{key}" data-topic-search="{searchable}">'
+                     f'<span class="card-group">{escape(label)}</span><h3>{escape(TOPIC_LABELS[slug])}</h3>'
+                     f'<p>{escape(chapter["description"])}</p><span class="card-action">{len(chapter["sections"])} sections &rarr;</span></a>')
+    return (
+        '<section class="learning-paths" aria-labelledby="paths-title"><div class="section-heading">'
+        '<div><span class="eyebrow">Choose a direction</span><h2 id="paths-title">A useful place to begin</h2></div>'
+        '<p>Follow a suggested path or jump straight to a topic below.</p></div>'
+        f'<div class="path-grid">{path_cards}</div></section>'
+        '<section id="browse-topics" aria-labelledby="browse-title"><div class="section-heading">'
+        '<div><span class="eyebrow">Your topic library</span><h2 id="browse-title">Find your next topic</h2></div>'
+        '<p>Concepts, design decisions, hands-on guidance and real lessons in one place.</p></div>'
+        '<div class="catalog-controls"><label for="topic-filter">Filter topics by title or description</label>'
+        '<input id="topic-filter" type="search" placeholder="Try DNS, costs or recovery..." autocomplete="off">'
+        f'<div class="topic-filters" aria-label="Topic groups">{filters}</div></div>'
+        f'<p id="topic-count" class="result-count" aria-live="polite">{len(chapters)} topics</p>'
+        f'<div class="topic-grid">{"".join(cards)}</div><div id="topic-empty" class="empty-state" hidden>'
+        '<h3>No topics match those filters</h3><p>Try a broader term or search all lesson text above.</p>'
+        '<button type="button" id="clear-topics">Clear filters</button></div></section>'
+    )
 
 
 def page(chapter, chapters, built_at):
     slug = chapter["slug"]
-    menu = "".join(
-        f'<a href="{escape(item["slug"])}.html"' + (' aria-current="page"' if item["slug"] == slug else "")
-        + f'>{escape(item["title"])}</a>' for item in chapters
-    )
+    key, group_label, _ = topic_group(slug)
+    menu = ""
+    for group_key, label, slugs in TOPIC_GROUPS:
+        links = "".join(f'<a href="{item}.html"' + (' aria-current="page"' if item == slug else "")
+                        + f'>{escape(TOPIC_LABELS[item])}</a>' for item in slugs)
+        menu += (f'<details class="nav-group"{" open" if group_key == key else ""}>'
+                 f'<summary>{escape(label)} <span>{len(slugs)}</span></summary>{links}</details>')
     toc = "".join(f'<a href="#{escape(item["id"])}">{escape(item["title"])}</a>' for item in chapter["sections"])
     body = "".join(f'<section id="{escape(item["id"])}"><h2>{escape(item["title"])}</h2>{item["html"]}</section>'
                    for item in chapter["sections"])
+    text = Inspector()
+    text.feed(body)
+    reading_minutes = max(1, math.ceil(len(" ".join(text.text).split()) / 200))
     position = next(i for i, item in enumerate(chapters) if item["slug"] == slug)
     neighbors = []
     for index, label in ((position - 1, "Previous"), (position + 1, "Next")):
         if 0 <= index < len(chapters):
             item = chapters[index]
-            neighbors.append(f'<a href="{item["slug"]}.html"><span>{label}</span>{escape(item["title"])}</a>')
+            neighbors.append(f'<a class="{label.lower()}" href="{item["slug"]}.html"><span>{label} topic</span>'
+                             f'<strong>{escape(TOPIC_LABELS[item["slug"]])}</strong></a>')
+    catalog = topic_catalog(chapters) if slug == "index" else ""
+    hero_actions = ('<div class="hero-actions"><a href="overview.html">Start with the essentials &rarr;</a>'
+                    '<a href="#browse-topics">Explore all topics</a></div>') if catalog else ""
+    outline = (f'<aside class="outline"><div class="outline-inner"><p class="eyebrow">On this page</p>'
+               f'<nav class="toc" aria-label="On this page">{toc}</nav>'
+               '<label class="progress-label" for="reading-progress">Reading progress</label>'
+               '<progress id="reading-progress" max="100" value="0">0%</progress>'
+               '<a class="outline-back" href="#main">Back to top &uarr;</a></div></aside>') if slug != "index" else ""
+    theme_css = (ROOT / "web" / "theme.css").read_text(encoding="utf-8")
+    asset_version = hashlib.sha256(built_at.encode("utf-8")).hexdigest()[:12]
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{escape(chapter['description'], quote=True)}">
 <title>{escape(chapter['title'])} | Azure Enclave Jumpstart</title>
-<link rel="stylesheet" href="styles.css"><script defer src="search-index.js"></script><script defer src="site.js"></script></head>
+{THEME_SCRIPT}<style>{theme_css}</style>
+<link rel="stylesheet" href="styles.css?v={asset_version}"><script defer src="search-index.js?v={asset_version}"></script><script defer src="site.js?v={asset_version}"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">AE</span><span>Azure Enclave<strong>Jumpstart</strong></span></a>
-<nav aria-label="Primary navigation"><a href="index.html">Start</a><a href="build-lab.html">Build a lab</a><a href="remove-lab.html">Tear down</a><a href="field-notes.html">Real lessons</a><a href="{REPO}">GitHub</a></nav></header>
-<div class="shell"><aside class="sidebar"><details class="chapter-menu"><summary>Learning chapters</summary><nav aria-label="All chapters">{menu}</nav></details></aside>
-<main id="main"><div class="eyebrow">Practical learning / independently maintained</div><h1>{escape(chapter['title'])}</h1>
-<p class="lead">{escape(chapter['description'])}</p>
-<div class="search"><label for="site-search">Search all chapters</label><input id="site-search" type="search" placeholder="Try DNS, teardown, approvals..." autocomplete="off">
-<p id="search-status" aria-live="polite"></p><ul id="search-results" hidden></ul></div>
-<div class="notice"><strong>Offline first.</strong> Reading this site creates no Azure resources. Live profiles incur ongoing charges.
-Examples are learning/reference code, not production certification. <a href="build-lab.html#tracks">Choose the right learning track</a>.</div>
-<nav class="toc" aria-label="On this page">{toc}</nav>{body}
-<nav class="chapter-nav" aria-label="Chapter navigation">{''.join(neighbors)}</nav></main></div>
+<div class="search" role="search" aria-label="Course search"><label class="sr-only" for="site-search">Search all topics and lesson text</label>
+<div class="search-field"><input id="site-search" type="search" placeholder="Search topics and lesson text..." autocomplete="off" aria-controls="search-results" aria-expanded="false"><kbd aria-hidden="true">Ctrl K</kbd></div>
+<p id="search-status" class="sr-only" aria-live="polite"></p><div id="search-panel" hidden><p id="search-summary"></p><ul id="search-results"></ul><p class="search-hint">Local search only. Arrow keys to browse; Escape to close.</p></div></div>
+<nav aria-label="Primary navigation"><a href="index.html#browse-topics">Explore</a><a href="learning-lab.html">Exercises</a><a href="{REPO}">GitHub</a></nav>
+<button id="theme-toggle" type="button" aria-label="Switch color theme" hidden>Theme</button></header>
+<div class="shell"><aside class="sidebar"><details class="chapter-menu" open><summary>Browse {len(chapters)} topics</summary><nav aria-label="All chapters">{menu}</nav></details>
+<p class="sidebar-note">An independent, offline-first learning guide. No sign-in or Azure resources needed to read.</p></aside>
+<main id="main" class="{"home" if slug == "index" else "lesson"}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Learning</a><span aria-hidden="true">/</span><a href="index.html?group={key}#browse-topics">{escape(group_label)}</a></nav>
+<header class="chapter-header"><div class="eyebrow">{"Your learning workspace" if slug == "index" else f"Topic {position + 1:02d} / {len(chapters)}"} <span class="read-time">&middot; {reading_minutes} min read{" below" if catalog else ""}</span></div>
+<h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{hero_actions}</header>
+<div class="notice learning-boundary"><strong>Offline first.</strong> Reading creates no Azure resources. Live profiles incur ongoing charges.
+<a href="build-lab.html#tracks">Compare learning tracks</a>. Reference examples are not production certification.</div>
+{catalog}<details class="mobile-toc"><summary>In this topic &middot; {len(chapter["sections"])} sections</summary><nav class="toc" aria-label="Topic sections">{toc}</nav></details>
+<article class="lesson-content" aria-label="Lesson content">{body}</article>
+<nav class="chapter-nav" aria-label="Chapter navigation">{''.join(neighbors)}</nav></main>{outline}</div>
 <footer><p>Created by Benyamin. An independent community learning project; not an official Microsoft product website.</p>
 <p>Site built <time>{built_at}</time>. Case-study observations have their own dated cutoffs; this is not live Azure monitoring.</p>
 <p>No original presentation, customer details, private Azure identifiers, billing records or recovery captures are published.
-<a href="references.html">Sources, attribution and limitations</a> &middot; <a href="content-map.html">94-slide topic coverage</a> &middot; <a href="{REPO}/blob/main/LICENSE">MIT license for original material</a>.</p></footer></body></html>"""
+<a href="references.html">Sources, attribution and limitations</a> &middot; <a href="content-map.html">94-slide topic coverage</a> &middot; <a href="{REPO}">Source on GitHub</a> &middot; <a href="{REPO}/blob/main/LICENSE">MIT license for original material</a>.</p></footer></body></html>"""
 
 
 class Inspector(HTMLParser):
@@ -129,6 +237,21 @@ class Inspector(HTMLParser):
 
     def handle_data(self, data):
         self.text.append(data)
+
+
+def build_search_index(chapters):
+    entries = []
+    for chapter in chapters:
+        for section in chapter["sections"]:
+            inspector = Inspector()
+            inspector.feed(section["html"])
+            entries.append({
+                "title": section["title"], "chapter": chapter["title"],
+                "group": topic_group(chapter["slug"])[1],
+                "url": f'{chapter["slug"]}.html#{section["id"]}',
+                "text": re.sub(r"\s+", " ", " ".join(inspector.text)).strip(),
+            })
+    return entries
 
 
 def validate_site(site=SITE):
@@ -204,19 +327,17 @@ def main():
     chapters = load_chapters()
     SITE.mkdir(exist_ok=True)
     built_at = datetime.now(timezone.utc).isoformat()
-    for name in ("styles.css", "site.js", "learning-map.svg"):
+    for name in ("styles.css", "site.js", "learning-map.svg",
+                 "community-enclave-walkthrough.svg", "community-enclave-walkthrough.excalidraw"):
         shutil.copyfile(ROOT / "web" / name, SITE / name)
-    search = []
     for chapter in chapters:
         html = page(chapter, chapters, built_at)
         (SITE / f"{chapter['slug']}.html").write_text(html, encoding="utf-8")
-        inspector = Inspector()
-        inspector.feed(" ".join(section["html"] for section in chapter["sections"]))
-        search.append({"title": chapter["title"], "url": chapter["slug"] + ".html",
-                       "text": " ".join(inspector.text)})
+    search = build_search_index(chapters)
     (SITE / "search-index.js").write_text("window.SEARCH_INDEX = " + json.dumps(search) + ";\n", encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
-    report = {"builtAtUtc": built_at, "azureResourcesCreated": False, "originalPresentationPublished": False}
+    report = {"builtAtUtc": built_at, "azureResourcesCreated": False, "originalPresentationPublished": False,
+              "topicGroups": len(TOPIC_GROUPS), "searchSections": len(search)}
     if args.check:
         report["links"] = validate_site()
         report["publicFilesChecked"] = check_public_data()
@@ -232,15 +353,18 @@ def main():
                 )
                 layout = json.loads(result.stdout)
                 if (layout["viewportWidth"] != width or layout["documentWidth"] > width
-                        or layout["headingCount"] != 1 or not layout["searchWorks"]):
-                    raise ValueError(f"Layout/search failure: {chapter['slug']} at {width}: {layout}")
+                        or layout["headingCount"] != 1
+                        or not all(layout[key] for key in ("searchWorks", "keyboardWorks", "themeWorks",
+                                                           "navigationWorks", "topicFilterWorks", "outlineWorks",
+                                                           "printWorks"))):
+                    raise ValueError(f"Learning UX failure: {chapter['slug']} at {width}: {layout}")
                 layouts[f"{chapter['slug']}:{width}"] = layout
         report["layouts"] = layouts
     report["pageHashes"] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in SITE.glob("*.html")}
     (SITE / "build-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({key: value for key, value in report.items() if key not in ("layouts", "pageHashes")}, indent=2))
     if args.render:
-        print(f"PASS: {len(layouts)} exact desktop/mobile layout and search checks")
+        print(f"PASS: {len(layouts)} desktop/mobile learning UX checks, including both themes and keyboard search")
 
 
 if __name__ == "__main__":

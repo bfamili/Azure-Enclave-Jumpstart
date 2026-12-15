@@ -102,7 +102,9 @@ function Get-LabMission {
         if (-not $details) { throw 'Stale community listing; retry the read later.' }
         $mission = @($mission | Where-Object id -INE $details.id) + @($details)
         foreach ($child in @('communityEndpoints', 'transitHubs', 'dedicatedHubs')) {
-            $mission += @(Get-LabCollection "$($details.id)/${child}?api-version=$script:MissionApi" $Scope)
+            $children = @(Get-LabCollection "$($details.id)/${child}?api-version=$script:MissionApi" $Scope)
+            $childIds = @($children | ForEach-Object { $_.id })
+            $mission = @($mission | Where-Object { $_.id -notin $childIds }) + $children
         }
     }
     foreach ($enclave in $enclaves) {
@@ -110,7 +112,9 @@ function Get-LabMission {
         if (-not $details -or $details.properties.communityResourceId -ine $Scope.communityId) { throw 'Unknown enclave ownership or stale listing; retry the read later.' }
         $mission = @($mission | Where-Object id -INE $details.id) + @($details)
         foreach ($child in @('workloads', 'enclaveEndpoints')) {
-            $mission += @(Get-LabCollection "$($details.id)/${child}?api-version=$script:MissionApi" $Scope)
+            $children = @(Get-LabCollection "$($details.id)/${child}?api-version=$script:MissionApi" $Scope)
+            $childIds = @($children | ForEach-Object { $_.id })
+            $mission = @($mission | Where-Object { $_.id -notin $childIds }) + $children
         }
     }
     foreach ($connection in @($mission | Where-Object type -IEQ 'Microsoft.Mission/enclaveConnections')) {
@@ -263,8 +267,8 @@ function Test-LabResiduals {
     $resources = @(Get-LabResources $scope)
     $groups = @(Get-LabGroups $scope)
     $mission = @(Get-Content -LiteralPath (Join-Path $Capture.Path 'mission.json') -Raw | ConvertFrom-Json -AsHashtable)
-    $missionIds = @($mission | ForEach-Object id)
-    $names = @($Capture.Manifest.groupNames) + @($groups | Where-Object { $_['managedBy'] -in $missionIds } | ForEach-Object name)
+    $missionIds = @($mission | ForEach-Object { $_.id })
+    $names = @($Capture.Manifest.groupNames) + @($groups | Where-Object { $_['managedBy'] -in $missionIds } | ForEach-Object { $_.name })
     $remaining = @($resources | Where-Object { (Get-LabGroupName $_.id) -in $names })
     foreach ($flow in @($resources | Where-Object {
         $_.type -ieq 'Microsoft.Network/networkWatchers/flowLogs' -and (Get-LabGroupName $_.id) -notin $names
@@ -281,8 +285,8 @@ function Test-LabResiduals {
         }).Count) { $remaining += $details }
     }
     $baseline = @(Get-Content -LiteralPath (Join-Path $Capture.Path 'baseline.json') -Raw | ConvertFrom-Json -AsHashtable)
-    $resourceIds = @($resources | ForEach-Object id)
-    $missing = @($baseline | Where-Object { $_.id -notin $resourceIds } | ForEach-Object id)
+    $resourceIds = @($resources | ForEach-Object { $_.id })
+    $missing = @($baseline | Where-Object { $_.id -notin $resourceIds } | ForEach-Object { $_.id })
     $report = @{
         checkedAtUtc = [datetime]::UtcNow.ToString('o')
         armRemovalVerified = ($remaining.Count -eq 0 -and $missing.Count -eq 0)

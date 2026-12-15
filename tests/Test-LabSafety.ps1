@@ -34,6 +34,45 @@ $order = @(Get-LabRemovalOrder $mission | ForEach-Object id)
 Assert-True (($order -join ',') -eq 'connection,workload,enclave,endpoint,community') 'Parent priority must preserve actual dependencies.'
 Assert-Throws { Get-LabRemovalOrder @(@{ type = 'Microsoft.Network/azureFirewalls' }) } 'Unknown Mission'
 Assert-Throws { Assert-LabOwnership $scope @(@{ name = 'control'; tags = @{ enclaveJumpstartId = 'other' } }) } 'ownership'
+$discoveryScope = @{
+    subscriptionId = $scope.subscriptionId
+    controlResourceGroups = @('control')
+    communityId = '/subscriptions/test-subscription/resourceGroups/control/providers/Microsoft.Mission/communities/example'
+}
+$discoveryEnclaveId = '/subscriptions/test-subscription/resourceGroups/control/providers/Microsoft.Mission/virtualEnclaves/example'
+$discoveryHubId = "$($discoveryScope.communityId)/dedicatedHubs/default"
+$discoveryWorkloadId = "$discoveryEnclaveId/workloads/example"
+$discoveryCommunity = @{ id = $discoveryScope.communityId; type = 'Microsoft.Mission/communities'; properties = @{ provisioningState = 'Succeeded' } }
+$discoveryEnclave = @{ id = $discoveryEnclaveId; type = 'Microsoft.Mission/virtualEnclaves'; properties = @{ communityResourceId = $discoveryScope.communityId } }
+function Get-LabResource {
+    param($Id, $Scope)
+    if ($Id -eq $discoveryScope.communityId) { return $discoveryCommunity }
+    if ($Id -eq $discoveryEnclaveId) { return $discoveryEnclave }
+    throw 'Unexpected mocked resource read; no real Azure CLI is permitted.'
+}
+function Get-LabCollection {
+    param($Path, $Scope)
+    if ($Path -like "$discoveryHubId*") { throw 'Expected a collection request, not a child GET.' }
+    if ($Path -like "$($discoveryScope.communityId)/dedicatedHubs?*") {
+        return @{ id = $discoveryHubId; type = 'Microsoft.Mission/communities/dedicatedHubs'; properties = @{ provisioningState = 'Succeeded' } }
+    }
+    if ($Path -like "$discoveryEnclaveId/workloads?*") {
+        return @{ id = $discoveryWorkloadId; type = 'Microsoft.Mission/virtualEnclaves/workloads'; properties = @{ resourceGroupCollection = @('/subscriptions/test-subscription/resourceGroups/work') } }
+    }
+    if ($Path -notmatch '/(communityEndpoints|transitHubs|enclaveEndpoints)\?api-version=') {
+        throw 'Unexpected mocked collection read; no real Azure CLI is permitted.'
+    }
+}
+$discovered = @(Get-LabMission $discoveryScope @(
+    $discoveryCommunity, $discoveryEnclave,
+    @{ id = $discoveryHubId; type = 'Microsoft.Mission/communities/dedicatedHubs' },
+    @{ id = $discoveryWorkloadId; type = 'Microsoft.Mission/virtualEnclaves/workloads' }
+))
+$discoveredHub = @($discovered | Where-Object id -EQ $discoveryHubId)
+$discoveredWorkload = @($discovered | Where-Object id -EQ $discoveryWorkloadId)
+Assert-True ($discovered.Count -eq 4 -and $discoveredHub[0].properties.provisioningState -eq 'Succeeded') 'Authoritative community children must replace generic inventory stubs without duplication.'
+Assert-True ($discoveredWorkload[0].properties.resourceGroupCollection.Count -eq 1) 'Workload discovery must preserve the authoritative group association needed by deletion guards.'
+. (Join-Path $PSScriptRoot '..\scripts\Lab.Common.ps1')
 $workload = @{
     id = "$parent/providers/Microsoft.Mission/virtualEnclaves/app/workloads/work"
     type = 'Microsoft.Mission/virtualEnclaves/workloads'
@@ -151,6 +190,9 @@ try {
     $script:currentResources = @($protected)
     $result = Test-LabResiduals $capture
     Assert-True ($result.armRemovalVerified -and -not $result.billingVerified) 'Clean ARM verification must remain separate from billing proof.'
+    $WhatIfPreference = $true
+    try { $previewResult = Test-LabResiduals $capture } finally { $WhatIfPreference = $false }
+    Assert-True ($previewResult.armRemovalVerified -and $previewResult.missingProtectedBaselineResources.Count -eq 0) 'WhatIf must not suppress read-only ownership and baseline property lookups.'
 } finally {
     foreach ($name in @('empty.json', 'journal.jsonl', 'state.json', 'template.serial.json', 'parameters.json',
         'mission.json', 'snapshot.json', 'groups.json', 'baseline.json', 'manifest.json', 'verification.json')) {

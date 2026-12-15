@@ -44,6 +44,9 @@ jobs:
         run: |
           az bicep build --file infra/main.bicep --outfile .cache/template.original.json
           python scripts/serialize_template.py .cache/template.original.json .cache/template.serial.json
+      - name: Check minimal lite topology (compiled template only)
+        shell: pwsh
+        run: ./tests/Test-LiteTemplate.ps1
       - name: Build, check public-data boundaries and validate desktop/mobile search/layout
         run: python scripts/build_site.py --check --render
       - name: Upload static site only

@@ -3,7 +3,7 @@
 .SYNOPSIS
 Plans, deploys, captures, removes or verifies a disposable Enclave learning lab.
 .DESCRIPTION
-Defaults to read-only planning and the smaller live profile. Neither live
+Defaults to read-only planning and the existing light live profile. No live
 profile is free. Runtime captures stay local. No service-managed network,
 resource group, lock or deny assignment is directly deleted.
 #>
@@ -13,7 +13,7 @@ param(
     [string]$Action = 'Plan',
     [guid]$SubscriptionId,
     [guid]$TenantId,
-    [ValidateSet('light', 'full')][string]$Profile = 'light',
+    [ValidateSet('lite', 'light', 'full')][string]$Profile = 'light',
     [ValidatePattern('^[a-z][a-z0-9]{1,4}$')][string]$Prefix = 'js',
     [ValidatePattern('^[a-z][a-z0-9]{1,5}$')][string]$Suffix = 'learn',
     [string]$Location = 'centralus',
@@ -75,7 +75,7 @@ try {
         Assert-LabAccount $scope
         $groups = @(Get-LabGroups $scope)
         if (@($groups | Where-Object name -NotIn $ProtectedResourceGroup).Count -or
-            @($controls | Where-Object { $_ -in @($groups | ForEach-Object name) }).Count) {
+            @($controls | Where-Object { $_ -in @($groups | ForEach-Object { $_.name }) }).Count) {
             throw 'Use a fresh dedicated lab scope. Every existing group must be explicitly protected, and target control groups must not exist.'
         }
         Assert-LabNoDeployments $scope @()
@@ -142,7 +142,7 @@ try {
     }
     $resources = @(Get-LabResources $scope)
     $groups = @(Get-LabGroups $scope)
-    $existingControls = @($groups | Where-Object name -In $scope.controlResourceGroups | ForEach-Object name)
+    $existingControls = @($groups | Where-Object name -In $scope.controlResourceGroups | ForEach-Object { $_.name })
     Assert-LabNoDeployments $scope $existingControls
     if ($Action -in @('Deploy', 'PreviewRebuild', 'Rebuild')) {
         $template = if ($capture) { Join-Path $capture.Path 'template.serial.json' } else { Join-Path $private 'template.serial.json' }
@@ -172,10 +172,10 @@ try {
     Assert-LabEmptyWorkloads $mission $resources $scope $groups
     $workloadGroups = @($mission | Where-Object type -IEQ 'Microsoft.Mission/virtualEnclaves/workloads' |
         ForEach-Object { $_.properties.resourceGroupCollection } | ForEach-Object { Get-LabGroupName $_ } | Sort-Object -Unique)
-    $missionIds = @($mission | ForEach-Object id)
+    $missionIds = @($mission | ForEach-Object { $_.id })
     $groupNames = @($scope.controlResourceGroups) + $workloadGroups +
-        @($groups | Where-Object { $_['managedBy'] -in $missionIds } | ForEach-Object name)
-    Assert-LabNoDeployments $scope @($groups | Where-Object name -In $groupNames | ForEach-Object name)
+        @($groups | Where-Object { $_['managedBy'] -in $missionIds } | ForEach-Object { $_.name })
+    Assert-LabNoDeployments $scope @($groups | Where-Object name -In $groupNames | ForEach-Object { $_.name })
     Assert-LabLocks $scope $groupNames
     $ownerNames = @($mission | Where-Object type -In @('Microsoft.Mission/communities', 'Microsoft.Mission/virtualEnclaves') |
         ForEach-Object { [regex]::Escape($_.name) }) -join '|'
@@ -211,7 +211,7 @@ try {
     if ($Action -eq 'Remove') {
         if (-not $capture.Manifest.allWorkloadGroupsEmpty) { throw 'Capture did not contain empty workload groups.' }
         $captured = @(Get-Content -LiteralPath (Join-Path $capture.Path 'mission.json') -Raw | ConvertFrom-Json -AsHashtable)
-        $capturedIds = @($captured | ForEach-Object id)
+        $capturedIds = @($captured | ForEach-Object { $_.id })
         if (@($mission | Where-Object id -NotIn $capturedIds).Count) { throw 'Uncaptured Mission object appeared. Freeze changes and review a new capture.' }
         if (-not $WhatIfPreference -and -not $AcknowledgeDataLoss) { throw 'Permanent removal requires -AcknowledgeDataLoss.' }
         $order = @(Get-LabRemovalOrder $captured)
