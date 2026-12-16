@@ -1,5 +1,29 @@
 # Validation record and limits
 
+## Architect guide and Portal walkthrough
+
+The course now has 24 chapters and 150 searchable sections. All 135 previous
+content anchors still resolve, including the landing-zone comparison, the lab
+visual tour and the study guide's former overview link. The new path begins
+with the architect guide and leads through the Portal, a private API example,
+local compilation, optional live planning and verified teardown.
+
+- **Browser and links:** 49 desktop/mobile cases cover search, themes, print,
+  chapter navigation, the homepage-to-architect link, local screenshot loading
+  and the cached-layout regression. All 61 distinct Microsoft Learn and image
+  credit/license links returned HTTP 200 when checked.
+- **Portal images:** Seven allowlisted Microsoft Azure Docs PNGs are published
+  under CC BY 4.0 with source links and edits identified in captions. Each was
+  visually reviewed, including cropped or masked sample values. None contains
+  text or EXIF metadata; no live lab captures or runtime files are included.
+- **Lab code:** 15 Python tests and 27 PowerShell safety checks passed.
+  Bicep compiled against the pinned source with the existing Mission type
+  metadata warnings. Template serialization added 76 dependencies without
+  changing resource content; the compiled lite topology guard passed.
+
+No Azure resources were deployed for this review. The live evidence and billing
+limits below are unchanged.
+
 ## December 15, 2026: minimal optional lite profile
 
 The opt-in `lite` profile reuses the pinned community module and a local
@@ -138,10 +162,9 @@ The existing qualification chapter is now visibly named **Enclave vs landing
 zones** in navigation and linked directly from the homepage. Its expanded
 comparison covers platform/workload landing zones, managed-boundary ownership,
 traffic authorization, policy, application responsibilities, cost drivers and
-selection scenarios, followed by a coexistence example. The private source
-presentation's relevant conceptual material was reviewed without publishing
-its file, customer references or slides. Current Microsoft landing-zone,
-shared-responsibility and coexistence documentation grounds the public text.
+selection scenarios, followed by a coexistence example. Current Microsoft
+landing-zone, shared-responsibility and coexistence documentation grounds
+the public text.
 Browser search checks verify that `landing zones` finds the comparison section.
 
 ## Historical publication validation
@@ -155,7 +178,7 @@ deployment, removal, rebuild, compliance assessment or production-readiness clai
 | PowerShell safety checks | 24 passed, entirely mocked; no Azure CLI calls or mutations. |
 | Bicep compilation | Exit 0 against the pinned Microsoft source; wrapper's own length warning corrected. |
 | Dependency-only proof | 76 added dependencies; resource content preserved. Includes the public wrapper and both conditional profiles, unlike the historical single-profile case study. |
-| Static course | 23 pages; every presentation slide 1-94 mapped exactly once. |
+| Static course | 23 pages passed local chapter and link checks. |
 | Desktop/mobile browser checks | 46 passed at exact 1680px/390px widths; layout overflow, one main heading and working course search checked. |
 | Official documentation citations | 41 distinct Microsoft Learn links returned HTTP 200 when checked. Content can change later. |
 | JavaScript and PowerShell parsing | Passed for public runtime/validation scripts. |

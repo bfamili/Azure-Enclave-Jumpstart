@@ -2,34 +2,43 @@
   "chapters": [
     {
       "slug": "overview",
-      "title": "Understand the problem and the boundary",
-      "description": "Managed isolation, shared responsibility, and a four-phase path from requirements to governed collaboration.",
-      "sourceSlides": [1, 2, 3, 4, 5, 10, 11, 18, 19, 20, 21, 34, 36],
+      "title": "What is Azure Enclave?",
+      "description": "An architect's first guide to the managed boundary: what it changes, what your team still owns, and what to expect from a first lab.",
       "sections": [
         {
           "id": "learning-objectives",
-          "title": "Start with the problem, not the product",
-          "html": "<p>After this chapter, you should be able to explain what Azure Enclave manages, distinguish it from confidential computing, and describe the decisions an organization must make before provisioning anything.</p><p>Sensitive projects often combine three pressures: restrict access to valuable data, collaborate across organizational boundaries, and deliver quickly. Building a new network, policy baseline, logging pipeline, and administrative model for every project creates repetition. A managed foundation can reduce that repetition; it cannot eliminate application design, data classification, approvals, or testing.</p><p>Consider a research team that needs a partner to analyze a dataset. The useful requirement is not simply a secure workspace. It is that the partner can use approved tools and data for this project without reaching unrelated projects, and that access can be reviewed and withdrawn. That requirement produces concrete identity, network, data, and evidence controls.</p><p>Measure success with your own baseline: time to an approved environment, repeatable configuration, verified isolation tests, and an accountable operating model. Published deployment-time comparisons are not delivery commitments.</p>"
+          "title": "Azure Enclave in one minute",
+          "html": "<p><strong>Azure Enclave is a managed network and governance boundary for selected Azure workloads.</strong> Instead of building and maintaining all of the boundary networking yourself, you declare what belongs inside it, what can connect, and which supported controls to apply. Azure manages the underlying boundary; your team still builds the app and decides who can use its data.</p><div class=\"notice info\"><strong>When it earns its place:</strong> You need a repeatable, testable isolation boundary, and you want Azure to operate its protected networking. If your existing landing-zone spoke already satisfies the same controls, keeping it is often simpler.</div><nav class=\"chapter-jumps\" aria-label=\"Architect quick answers\"><a href=\"#managed-boundary\">See the resource model</a><a href=\"#not-a-certification\">What it is and isn't</a><a href=\"#example-private-api\">Follow a private API call</a><a href=\"#first-lab-expectations\">Set lab expectations</a></nav><p>See the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-azure-enclave\">Microsoft Learn product overview</a> for the current service model.</p>"
         },
         {
           "id": "managed-boundary",
-          "title": "What Azure Enclave actually provides",
-          "html": "<p>Azure Enclave provides managed network isolation and policy enforcement using familiar Azure components. A <strong>community</strong> groups shared networking, governance, and monitoring. An <strong>enclave</strong> supplies an isolated virtual network for one or more workloads. A <strong>workload</strong> associates standard Azure resource groups with that enclave's controls.</p><p>Connectivity is declared using endpoints and connections rather than by independently editing managed network security groups or routing. The service maintains the supporting boundary resources; application teams still deploy and operate their applications.</p><p>Think of a community as a controlled campus and enclaves as project rooms, but stop the analogy before it becomes a security claim. An enclave is not a separate tenant, an application authorization system, or a hardware trust boundary. Two applications in one enclave do not automatically receive separate data permissions.</p><p>The public FAQ checked on December 11, 2026 describes the service as generally available for production workloads. Feature status is separate: Azure Enclave Approvals is documented as preview and not for production use while in preview. Recheck cloud, region, API, and feature availability. See the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq\">official FAQ</a> and <a href=\"governance.html#approval-workflow\">approval guidance</a>.</p>"
+          "title": "Picture a shared platform with isolated project networks",
+          "html": "<ol class=\"concept-stack\"><li><strong>Community</strong><span>Think of a shared platform for related projects. This is where shared networking, governance and monitoring are configured.</span></li><li><strong>Enclave</strong><span>Think of a project network with its own boundary. It belongs to the Community and has a service-managed VNet and subnets. Membership does not open a path to other enclaves.</span></li><li><strong>Workload</strong><span>Think of the registration that links your app's eligible resource groups to that Enclave. The registration does not deploy a VM, storage account or application.</span></li></ol><p>Traffic has a separate contract: the <strong>endpoint</strong> describes a destination, and the <strong>connection</strong> identifies the approved source and its path to that destination. You express that intent with Enclave resources instead of hand-editing the service-owned network security groups or routes.</p><p><a href=\"portal-tour.html#community\">See the Community in the Portal</a>, then <a href=\"portal-tour.html#enclave\">find its Enclave and workloads</a>. For exact relationships and ownership, use the <a href=\"object-model.html\">resource model</a>.</p>"
         },
         {
           "id": "not-a-certification",
-          "title": "Avoid three category errors",
-          "html": "<div class=\"table-wrap\"><table><thead><tr><th>Requirement</th><th>What this boundary does</th><th>What still needs a separate answer</th></tr></thead><tbody><tr><td>Protect data during processing</td><td>Restricts network paths and governs deployed resources</td><td>Confidential computing, supported hardware, attestation, and application design</td></tr><tr><td>Meet sovereignty or residency obligations</td><td>Provides controls that can contribute to a design</td><td>Cloud availability, legal requirements, transfers, service behavior, and operational access</td></tr><tr><td>Pass a regulatory assessment</td><td>Provides repeatable controls and potential evidence</td><td>Complete control implementation and independent authorization</td></tr></tbody></table></div><p>Confidential computing protects data in use through a hardware-based trusted execution environment. Azure Enclave governs a different layer. They can be combined when the exact workload, hardware SKU, and region are qualified; neither substitutes for the other.</p><p>Do not infer a classified-workload authorization, sovereign-cloud certification, or universal compliance status from the word enclave. Microsoft documentation leaves compliance responsibility with the customer. See <a href=\"https://learn.microsoft.com/en-us/azure/enclave/best-practices\">Enclave best practices</a> and <a href=\"https://learn.microsoft.com/en-us/azure/confidential-computing/confidential-computing-enclaves\">confidential computing enclaves</a>.</p>"
+          "title": "What Azure Enclave is and isn't",
+          "html": "<div class=\"decision-grid\"><div class=\"decision-card\"><h3>It is</h3><ul><li>A managed isolation boundary with supported network and policy controls.</li><li>A way to organize standard Azure workloads and declare permitted paths across boundaries.</li><li>An option that can sit within or beside an <a href=\"qualification.html#alz-comparison\">Azure landing zone</a>, subject to existing enterprise policy.</li></ul></div><div class=\"decision-card\"><h3>It isn't</h3><ul><li>A replacement tenant, subscription, landing zone, or application identity system.</li><li>A VM, container platform, or hardware <a href=\"https://learn.microsoft.com/en-us/azure/confidential-computing/confidential-computing-enclaves\">confidential-computing enclave</a> for protecting data in use.</li><li>An automatic guarantee of regulatory compliance, residency, or application recovery.</li></ul></div></div><p>Draw the boundary you actually need. If the requirement is separate directory administration, protection from the compute host, or proof that data stays in a jurisdiction, qualify those controls separately. A network boundary can contribute to the design, but doesn't establish them on its own.</p>"
+        },
+        {
+          "id": "example-private-api",
+          "title": "Work an example: only the reporting app can call the API",
+          "html": "<p>Imagine a reporting app that needs a sensitive results API. Put the API in a workload linked to an Enclave; a separate reporting Enclave is the approved caller. Both belong to the same Community. A third, unrelated Enclave must not reach the API. This is a design exercise, not a feature of the empty lab.</p><div class=\"flow-strip\"><strong>Reporting Enclave</strong><span>Approved connection &rarr; TCP 443 &rarr;</span><strong>Results API endpoint</strong></div><ol><li><strong>Describe the destination.</strong> The results Enclave endpoint identifies the private API destination and TCP 443. It does not create the API listener or give it a DNS name.</li><li><strong>Authorize the source.</strong> A connection permits the reporting source to reach that endpoint. Don't grant the unrelated Enclave the same path simply because it shares a Community.</li><li><strong>Prove the path.</strong> From the reporting workload, verify private DNS, forward and return routing, TLS, and an authenticated API response. From the unrelated source, demonstrate network denial; from the approved network with an unauthorized identity, demonstrate app-level denial.</li></ol><p>If the reporting app already lives in a landing-zone spoke, keep it there when possible. The private network integration changes, but the same source, destination and application evidence still apply. See <a href=\"qualification.html#alz-coexistence\">how the two fit together</a> and turn the example into a <a href=\"network-design.html#flow-contract\">flow contract</a>.</p>"
         },
         {
           "id": "responsibility-split",
-          "title": "Assign the work that remains",
-          "html": "<p>The service manages declared networking and supporting controls: enclave VNets and subnet configuration, managed NSGs, community hubs and firewall configuration, managed identities, guardrail assignments, and selected diagnostic infrastructure. Configuration and enabled options affect the exact inventory.</p><p>Your organization remains responsible for access assignments, approved connectivity intent, address sizing, workload configuration, application security, data authorization, backup, incident response, and compliance evidence. A reachable storage endpoint is not permission to read its objects; a policy-compliant VM is not proof its software is patched.</p><ul><li><strong>Platform owner:</strong> community configuration, subscription readiness, cost and support.</li><li><strong>Network owner:</strong> flow contracts, integration, routing validation, and DNS.</li><li><strong>Security owner:</strong> policy decisions, privileged access, exceptions, and monitoring.</li><li><strong>Workload owner:</strong> applications, data lifecycle, service-level objectives, and recovery.</li></ul><p>Record organizational owners and escalation paths before the pilot. Review the current <a href=\"https://learn.microsoft.com/en-us/azure/enclave/shared-responsibility-model\">shared responsibility model</a>; do not treat service management as outsourced accountability.</p>"
+          "title": "Who owns what?",
+          "html": "<div class=\"decision-grid\"><div class=\"decision-card\"><h3>Azure operates</h3><p>The managed VNets, security rules, Community hub and firewall infrastructure, guardrail mechanisms and supporting diagnostics for the selected configuration.</p></div><div class=\"decision-card\"><h3>Your teams decide and verify</h3><p>What belongs in the boundary, IP allocation, approved paths and DNS, role assignments, policies, log use, app and data security, backup, and recovery.</p></div></div><p>Name a platform owner for the Community and spend, a network owner for flows and DNS, a security owner for access and monitoring, and an application owner for service and data. A reachable storage endpoint is not permission to read its objects. Use Microsoft's <a href=\"https://learn.microsoft.com/en-us/azure/enclave/shared-responsibility-model\">shared responsibility model</a> to assign the rest.</p>"
+        },
+        {
+          "id": "first-lab-expectations",
+          "title": "What to expect from a first lab",
+          "html": "<ul><li><strong>Expect to see two distinct resource experiences.</strong> Open the Community for shared address space, members and hub settings. Open the Enclave for its VNet reference, subnets, Workloads and connections. Expect protected infrastructure in separate managed groups.</li><li><strong>Expect to inspect, not click your way to a running app.</strong> An empty one-Enclave lab shows the resource model and lifecycle. It cannot prove successful application traffic, log ingestion or compliance. Check child resource status and actual inventory; a green parent proves less than it appears to.</li><li><strong>Expect limits and costs to depend on the design.</strong> Check the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability\">region and quota guidance</a>, qualified services and <a href=\"lifecycle-cost.html\">Enclave and managed-resource charges</a>. Feature status is separate from service availability: check <a href=\"governance.html#approval-workflow\">Approvals</a> before relying on it.</li></ul><p>Get the experience first in the <a href=\"portal-tour.html\">Portal walkthrough</a> and <a href=\"learning-lab.html\">offline exercises</a>. Use the <a href=\"build-lab.html#tracks\">live lab profiles</a> only if the question needs actual Azure provisioning, and decide how you will verify teardown before creating anything.</p>"
         },
         {
           "id": "four-phase-engagement",
-          "title": "Use four phases with observable outcomes",
-          "html": "<ol><li><strong>Define scope and governance.</strong> Agree the outcome, data that can be shared, prohibited access, policy owners, and decision authority. Deliver a requirements and responsibility record.</li><li><strong>Align people and tools.</strong> Identify internal users, partners, administrative personas, dependencies, and deployment tooling. Deliver a participant and service inventory.</li><li><strong>Configure and prepare.</strong> Select boundaries, design flows and DNS, establish controls, and ingest data through an auditable process. Deliver a repeatable environment and tested access paths.</li><li><strong>Operate and oversee.</strong> Review privilege, controlled sharing, logs, changes, cost, and recovery. Deliver ongoing evidence, not just a deployment receipt.</li></ol><p>The first two phases are governance decisions, not tasks to postpone until after the network exists. This is a practical engagement framework, not a Microsoft certification process.</p><details><summary>Knowledge check: a partner can sign in. Is onboarding complete?</summary><p>No. Prove the partner can perform the intended task, cannot access unrelated data or environments, has an expiry and offboarding owner, and generates the required evidence. Continue with <a href=\"qualification.html\">qualification</a>.</p></details>"
+          "title": "Make the first design decision",
+          "html": "<ol><li><strong>Write the requirement.</strong> Specify what must remain separate, who needs access and what is prohibited. Name the data owner and approver.</li><li><strong>Compare alternatives.</strong> Check <a href=\"qualification.html#alz-comparison\">Enclave against your landing-zone baseline</a>. Qualify services, identity, network dependencies and operating ownership.</li><li><strong>Define evidence before deploying.</strong> Test intended access, denied paths and diagnostic delivery. Measure time to an approved environment against your own baseline, not a published deployment example.</li><li><strong>Plan the lifecycle.</strong> Assign access review, support, recovery, cost and eventual removal. Decide what would cause you to stop or choose a simpler design.</li></ol><details><summary>Knowledge check: an approved partner can sign in. Is onboarding complete?</summary><p>No. Verify the partner can perform the intended task, cannot access unrelated data or environments, generates required logs, and has an access expiry and offboarding owner.</p></details><p><a href=\"qualification.html#qualification-gates\">Next: qualify a design &rarr;</a></p>"
         }
       ]
     },
@@ -37,7 +46,6 @@
       "slug": "qualification",
       "title": "Azure Enclave vs Azure landing zones",
       "description": "Compare the estate-wide foundation with a managed isolation boundary, understand how they coexist, and choose the smallest model that meets your requirements.",
-      "sourceSlides": [12, 13, 14, 16, 17, 35, 37, 38, 39, 40, 41, 42, 46, 47, 48, 92],
       "sections": [
         {
           "id": "requirements-to-controls",
@@ -75,7 +83,6 @@
       "slug": "architecture",
       "title": "Design communities, enclaves, and shared services",
       "description": "Select topology and hub capacity while preserving landing-zone governance and explicit trust boundaries.",
-      "sourceSlides": [5, 6, 7, 15, 22, 23, 24, 25, 39, 40, 42, 43, 44, 49, 60, 74],
       "sections": [
         {
           "id": "architecture-objectives",
@@ -113,7 +120,6 @@
       "slug": "object-model",
       "title": "Learn the resource and connectivity object model",
       "description": "Resource relationships, workload associations, managed ownership, and the difference between publishing and authorizing.",
-      "sourceSlides": [6, 7, 15, 22, 23, 24, 25, 26, 27, 28, 29, 53, 54],
       "sections": [
         {
           "id": "resource-dictionary",
@@ -161,7 +167,6 @@
       "slug": "lifecycle-cost",
       "title": "Plan lifecycle, limits, and the idle baseline",
       "description": "Dependency-safe lifecycle, quota assumptions, and the two-layer managed foundation cost before applications.",
-      "sourceSlides": [10, 24, 27, 30, 31, 32, 33, 38, 41, 44, 45, 46, 59, 74, 90],
       "sections": [
         {
           "id": "dependency-graph",
@@ -194,7 +199,6 @@
       "slug": "network-design",
           "title": "Design addressing, subnets, and explicit flow contracts",
           "description": "Build an IPv4 plan with usable capacity and review defaults, routing, protocols, and ports before provisioning.",
-          "sourceSlides": [17, 25, 31, 33, 46, 49, 50, 51, 52, 55, 59, 63],
           "sections": [
             {
               "id": "network-defaults",
@@ -232,7 +236,6 @@
           "slug": "connectivity",
           "title": "Implement the four flow families",
           "description": "Translate local, inter-enclave, outbound, and inbound traffic into minimal endpoints, connections, and verifiable application paths.",
-          "sourceSlides": [6, 7, 17, 28, 34, 50, 53, 54, 55, 56, 57, 58, 60, 61, 62, 63],
           "sections": [
             {
               "id": "four-flow-families",
@@ -265,7 +268,6 @@
           "slug": "hybrid-integration",
           "title": "Connect private networks and existing landing zones",
           "description": "Choose transit type, assemble private-network authorization, and engineer symmetric per-spoke integration.",
-          "sourceSlides": [7, 17, 34, 42, 43, 64, 65, 66, 67, 68, 69, 70, 78, 79],
           "sections": [
             {
               "id": "transit-types",
@@ -298,12 +300,11 @@
           "slug": "hybrid-dns",
           "title": "Design DNS as a dependency and security boundary",
           "description": "Current enclave defaults, private endpoint forwarding, DNS egress control, and operational verification.",
-          "sourceSlides": [31, 47, 55, 61, 62, 63, 69, 71, 72, 73, 78, 79, 91, 93],
           "sections": [
             {
               "id": "dns-defaults",
               "title": "Use current defaults, not inherited assumptions",
-              "html": "<p>Learn to draw resolution paths, diagnose private endpoint names, and explain why DNS permission is a security decision.</p><p>The current DNS article checked December 11, 2026 says new enclaves use Azure-provided DNS by default and custom DNS can be configured per enclave. Earlier presentation material described a community DNS list flowing to every enclave. Do not rely on that older description: inspect the supported enclave settings, API, and deployed behavior.</p><p>Azure-provided DNS uses platform address <code>168.63.129.16</code> within Azure network context. It is not an on-premises recursive resolver arbitrary remote clients can simply query. Answers depend on network context and private zone links.</p><p>Write the path from application to configured resolver, through conditional forwarders/resolver endpoints, to authoritative private/public answers. A valid record in one subscription is not proof another workload can resolve it. See <a href=\"https://learn.microsoft.com/en-us/azure/enclave/understand-domain-name-service\">current DNS guidance</a>.</p>"
+              "html": "<p>New enclaves use Azure-provided DNS by default. Configure custom DNS per Enclave when needed; don't assume that changing a Community establishes name resolution for all members. Check the supported Enclave settings, API and actual client behavior.</p><p>Azure-provided DNS uses platform address <code>168.63.129.16</code> within Azure network context. It is not an on-premises recursive resolver arbitrary remote clients can simply query. Answers depend on network context and private zone links.</p><p>Write the path from application to configured resolver, through conditional forwarders or resolver endpoints, to authoritative private or public answers. A valid record in one subscription is not proof another workload can resolve it. See <a href=\"https://learn.microsoft.com/en-us/azure/enclave/understand-domain-name-service\">current DNS guidance</a>.</p>"
             },
             {
               "id": "private-endpoint-resolution",
@@ -331,17 +332,16 @@
           "slug": "service-catalog",
           "title": "Qualify services and use the catalog responsibly",
           "description": "Distinguish catalog availability, policy permission, supportability, and full lifecycle qualification.",
-          "sourceSlides": [8, 16, 26, 33, 44, 57, 60, 61, 89],
           "sections": [
             {
               "id": "catalog-not-support-matrix",
               "title": "A template is not blanket support",
-              "html": "<p>Learn to qualify services without turning a catalog screenshot into an unsupported promise. The catalog offers tailored ARM templates aligned with guardrails and private-network patterns. It helps repeatability but does not qualify every SKU, region, API, feature, cross-tenant mode, or recovery operation.</p><p>The public catalog checked December 11, 2026 includes compute, storage, databases, messaging, key-management, web, AI, and analytics entries. It is broader than older presentation lists. Do not label AI Foundry, Azure OpenAI, Event Hubs, or others unsupported merely because an older deck omitted or flagged them. Conversely, catalog presence is not approval for every design.</p><p>Use the current <a href=\"https://learn.microsoft.com/en-us/azure/enclave/list-service-catalog-templates\">catalog inventory</a> and each selected service's documentation. Record template/version and qualification evidence. Avoid static supported-services tables without scope and verification dates.</p>"
+              "html": "<p>The catalog offers ARM templates designed around Enclave guardrails and private networking. It includes examples for compute, storage, databases, messaging, key management, web, AI and analytics. It does not qualify every SKU, region, API, feature, cross-tenant mode or recovery operation.</p><p>Use the current <a href=\"https://learn.microsoft.com/en-us/azure/enclave/list-service-catalog-templates\">catalog inventory</a> and each selected service's documentation. Record the template version and the evidence for the service and configuration you intend to use.</p>"
             },
             {
               "id": "qualification-matrix",
               "title": "Qualify the complete bill of materials",
-              "html": "<div class=\"table-wrap\"><table><thead><tr><th>Dimension</th><th>Question</th><th>Evidence</th></tr></thead><tbody><tr><td>Provisioning</td><td>Exact SKU/API/region under current policy?</td><td>Validated inputs and successful state</td></tr><tr><td>Private access</td><td>Injection, private endpoint, delegation, or another pattern?</td><td>Placement and public-access configuration</td></tr><tr><td>Identity</td><td>Which deployment/workload identities need rights?</td><td>Least privilege and denied unauthorized tests</td></tr><tr><td>DNS/routes</td><td>Do private names and every dependency follow the intended path?</td><td>Resolution, routes, logs</td></tr><tr><td>Day two</td><td>Scale, upgrade, patch, rotation, redeploy?</td><td>Operational pilot</td></tr><tr><td>Observability</td><td>Do diagnostics arrive where approved?</td><td>Fresh queryable records</td></tr><tr><td>Recovery</td><td>Can data and dependent keys/identities recover?</td><td>Restore/failover exercise</td></tr></tbody></table></div><p>Apply the same matrix to specialized PaaS, managed HSM, API gateways, and cross-tenant access. Mark unresolved combinations <strong>unqualified</strong>, not globally unsupported. Escalate critical uncertainty before architecture selection.</p>"
+              "html": "<div class=\"table-wrap\"><table><thead><tr><th>Dimension</th><th>Question</th><th>Evidence</th></tr></thead><tbody><tr><td>Provisioning</td><td>Exact SKU/API/region under current policy?</td><td>Validated inputs and successful state</td></tr><tr><td>Private access</td><td>Injection, private endpoint, delegation, or another pattern?</td><td>Placement and public-access configuration</td></tr><tr><td>Identity</td><td>Which deployment/workload identities need rights?</td><td>Least privilege and denied unauthorized tests</td></tr><tr><td>DNS/routes</td><td>Do private names and every dependency follow the intended path?</td><td>Resolution, routes, logs</td></tr><tr><td>Ongoing maintenance</td><td>Scale, upgrade, patch, rotate credentials or redeploy?</td><td>Operational pilot</td></tr><tr><td>Observability</td><td>Do diagnostics arrive where approved?</td><td>Fresh queryable records</td></tr><tr><td>Recovery</td><td>Can data and dependent keys/identities recover?</td><td>Restore/failover exercise</td></tr></tbody></table></div><p>Apply the same matrix to specialized PaaS, managed HSM, API gateways, and cross-tenant access. Mark unresolved combinations <strong>unqualified</strong>, not globally unsupported. Escalate critical uncertainty before architecture selection.</p>"
             },
             {
               "id": "repeatable-deployment",
@@ -364,7 +364,6 @@
               "slug": "identity-access",
               "title": "Scope identity, administration, and partner access",
               "description": "Map personas to scopes, separate control and data access, and design time-limited administration with PIM and Bastion.",
-              "sourceSlides": [3, 9, 27, 29, 75, 80, 82, 83, 84, 89, 93],
               "sections": [
                 {
                   "id": "access-layers",
@@ -397,7 +396,6 @@
               "slug": "governance",
               "title": "Govern policy, approvals, and exceptional maintenance",
               "description": "Combine policy, roles, deny assignments, independent review, and auditable maintenance without treating one layer as sufficient.",
-              "sourceSlides": [9, 11, 27, 29, 56, 80, 81, 82, 83, 84, 85, 86, 90, 91, 93],
               "sections": [
                 {
                   "id": "governance-layers",
@@ -428,9 +426,8 @@
             },
             {
               "slug": "operations",
-              "title": "Onboard, observe, and troubleshoot the boundary",
-              "description": "Prepare subscriptions, prove telemetry, assign day-two work, and isolate faults without bypassing protections.",
-              "sourceSlides": [3, 10, 19, 25, 27, 29, 62, 63, 75, 80, 86, 87, 88, 89, 90, 91, 93],
+              "title": "Monitor and troubleshoot Azure Enclave",
+              "description": "Check subscription prerequisites, verify log delivery, investigate faults, and assign routine maintenance.",
               "sections": [
                 {
                   "id": "subscription-onboarding",
@@ -459,7 +456,7 @@
                 },
                 {
                   "id": "day-two-calendar",
-                  "title": "Make recurring work accountable",
+                  "title": "Assign ongoing maintenance",
                   "html": "<div class=\"table-wrap\"><table><thead><tr><th>Task</th><th>Function</th><th>Evidence</th></tr></thead><tbody><tr><td>Add enclave/workload</td><td>Platform/workload owners</td><td>Associations, policy, tests, cost approval</td></tr><tr><td>Change connectivity</td><td>Network/service owners</td><td>Reviewed contract, positive/negative tests</td></tr><tr><td>Review privilege/exemptions</td><td>Security/resource owners</td><td>Expired access removed, exceptions justified</td></tr><tr><td>Review logs/alerts</td><td>Operations/SOC</td><td>Fresh data, actionable alert, response</td></tr><tr><td>Close exceptions</td><td>Maintenance owner</td><td>Task closed, Off, protections verified</td></tr><tr><td>Review capacity/spend</td><td>Platform/cost owner</td><td>Headroom, explained retained resources</td></tr><tr><td>Exercise recovery</td><td>Application/data owners</td><td>Measured restore/failover/failback</td></tr></tbody></table></div><p>Set frequency from risk/change rate. Review identity, governance, paths, and telemetry together, as described in <a href=\"https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth\">defense in depth</a>.</p><details><summary>ARM succeeded. Are operations healthy?</summary><p>No. Prove application access, denied excess access, delivered telemetry, alert response, and recovery separately.</p></details>"
                 }
               ]
@@ -468,7 +465,6 @@
               "slug": "migration-recovery",
               "title": "Move data, migrate resources, and design recovery",
               "description": "Separate ingestion from ARM moves, protect changing references and identities, and qualify recovery and geography.",
-              "sourceSlides": [10, 26, 30, 37, 42, 46, 75, 76, 77, 78, 79, 93],
               "sections": [
                 {
                   "id": "data-ingestion",
@@ -501,7 +497,6 @@
               "slug": "production-readiness",
               "title": "Turn a pilot into evidence-backed readiness",
               "description": "Assemble design decisions, technical tests, operating ownership, cost controls, and recovery without overstating readiness.",
-              "sourceSlides": [4, 10, 11, 35, 47, 48, 63, 79, 80, 87, 88, 89, 90, 91, 92, 93, 94],
               "sections": [
                 {
                   "id": "readiness-scope",
@@ -525,8 +520,8 @@
                 },
                 {
                   "id": "verification-limits",
-                  "title": "Keep claims and verification limits honest",
-                  "html": "<p>This content rewrites technical ideas from a 94-slide presentation without publishing it, its images, identifying context, or private deployment evidence. Repetition is merged; reusable decision reasoning remains. The companion coverage manifest makes the mapping explicit.</p><p>Public Microsoft Learn pages were checked December 11, 2026 for object model, availability/approval status, catalog, lifecycle, quotas, pricing structure, addressing, ALZ integration, DNS, roles, maintenance, observability, onboarding, migration, and recovery. Product behavior changes. Current guidance took precedence over older presentation descriptions, notably per-enclave DNS defaults and broader catalog entries.</p><p>No fixed financial rates, region promises, measured throughput guarantees, or compliance certifications are asserted. No live deployment, traffic test, service-support certification, or recovery exercise was performed to author these chapters. Capacity examples are design arithmetic, not validated production templates.</p><p>Offline learning provisions no Azure resources. Pinned Microsoft full-reference source and a smaller local live adaptation are separate tracks. The live option still has billable baseline resources and has no claimed measured saving.</p><details><summary>When may the team say production ready?</summary><p>Only for the defined scope after design gates, application/denial tests, telemetry, operational ownership, funded lifecycle, and recovery evidence pass. Compliance authorization is separate.</p></details><p>Start at <a href=\"qualification.html\">qualification</a>; use <a href=\"https://learn.microsoft.com/en-us/azure/enclave/\">official documentation</a> as the living product reference.</p>"
+                  "title": "Sign off only on what the evidence proves",
+                  "html": "<ul><li><strong>Compile and preview:</strong> establishes what the templates declare, not what the provider ultimately creates.</li><li><strong>Provision and inspect:</strong> compare actual resource ownership, policy and child state to the approved design. A green parent is not an application test.</li><li><strong>Exercise the real path:</strong> demonstrate allowed and denied behavior from the actual clients, confirm log delivery and alert response, and rehearse recovery with the people who will operate it.</li><li><strong>Record scope and exceptions:</strong> include versions, features, regions, tested identities, failure modes, ownership and retest triggers. Get separate compliance authorization where required.</li></ul><p>If evidence is missing, name the gap and how it will be tested. The <a href=\"field-notes.html#lite-experiment\">single-Enclave trial</a> is a useful example: provisioning status, diagnostic health and workload acceptance needed separate checks.</p>"
                 }
               ]
             }

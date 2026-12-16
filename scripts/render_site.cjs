@@ -225,11 +225,12 @@ async function main() {
           input(topicFilter, "DNS");
           const filtered = visible().length > 0 && visible().length < all;
           input(topicFilter, "");
-          topicFilterWorks = all === 23 && initialMatches && grouped && empty && cleared && filtered;
+          topicFilterWorks = all === document.querySelectorAll(".nav-group a").length &&
+            initialMatches && grouped && empty && cleared && filtered;
         }
         let outlineWorks = true;
-        const outline = innerWidth > 1280 ? document.querySelector(".outline .toc") :
-          document.querySelector(".mobile-toc .toc");
+        const outline = document.querySelector(".hero-links") || (innerWidth > 1280
+          ? document.querySelector(".outline .toc") : document.querySelector(".mobile-toc .toc"));
         if (outline) {
           const details = outline.closest("details");
           if (details) details.open = true;
@@ -243,6 +244,22 @@ async function main() {
             top < innerHeight;
           if (details) details.open = false;
         }
+        let portalImagesWork = true;
+        if (location.pathname.endsWith("/portal-tour.html")) {
+          const figures = [...document.querySelectorAll(".portal-shot")];
+          const decoded = await Promise.all(figures.map(async figure => {
+            const image = figure.querySelector("img");
+            image.loading = "eager";
+            try { await image.decode(); } catch { return false; }
+            return image.naturalWidth > 0 && image.alt.trim() &&
+              image.closest("a").href === image.src &&
+              figure.getBoundingClientRect().right <= innerWidth &&
+              figure.querySelector('figcaption a[href^="https://github.com/MicrosoftDocs/azure-docs/"]') &&
+              figure.querySelector('figcaption a[href="https://creativecommons.org/licenses/by/4.0/"]');
+          }));
+          portalImagesWork = figures.length >= 5 && decoded.every(Boolean) &&
+            !!document.querySelector("#verify-portal .portal-illustration");
+        }
         window.scrollTo(0, 0);
         await frame();
         return {
@@ -251,7 +268,7 @@ async function main() {
           headingCount: document.querySelectorAll("h1").length,
           searchWorks: hasMatches && comparisonDiscoverable && noMatches && panel.hidden,
           keyboardWorks: arrowsWork && escapeWorks && shortcutWorks && shortcutReopens,
-          themeWorks, navigationWorks, documentLinksCurrent, topicFilterWorks, outlineWorks,
+          themeWorks, navigationWorks, documentLinksCurrent, topicFilterWorks, outlineWorks, portalImagesWork,
         };
       })()`,
       returnByValue: true,
@@ -289,14 +306,17 @@ async function main() {
     const target = await send("Runtime.evaluate", {
       expression: `(() => {
         const destination = location.pathname.endsWith("/architecture.html") ? "network-design.html" : "architecture.html";
-        const link = [...document.querySelectorAll('nav[aria-label="All chapters"] a')].find(
+        const route = document.querySelector(".hero-actions a");
+        const link = route || [...document.querySelectorAll('nav[aria-label="All chapters"] a')].find(
           item => new URL(item.href).pathname.endsWith("/" + destination));
-        link.closest(".nav-group").open = true;
-        link.closest(".chapter-menu").open = true;
+        if (!route) {
+          link.closest(".nav-group").open = true;
+          link.closest(".chapter-menu").open = true;
+        }
         link.scrollIntoView({ block: "center" });
         const box = link.getBoundingClientRect();
         return { url: link.href, version: document.documentElement.dataset.siteVersion,
-          x: box.x + box.width / 2, y: box.y + box.height / 2 };
+          route: !!route, x: box.x + box.width / 2, y: box.y + box.height / 2 };
       })()`,
       returnByValue: true,
     });
@@ -312,6 +332,17 @@ async function main() {
       returnByValue: true,
     });
     evaluation.result.value.crossPageWorks = arrived.result.value === true;
+    evaluation.result.value.learningPathWorks = true;
+    if (target.result.value.route) {
+      const architect = await send("Runtime.evaluate", {
+        expression: `location.pathname.endsWith("/overview.html") &&
+          ["managed-boundary", "not-a-certification", "example-private-api", "first-lab-expectations"]
+            .every(id => !!document.getElementById(id)) &&
+          !!document.querySelector('#managed-boundary a[href^="portal-tour.html"]')`,
+        returnByValue: true,
+      });
+      evaluation.result.value.learningPathWorks = architect.result.value === true;
+    }
     if (args["stale-page"]) evaluation.result.value.cachedLegacyPrimed = true;
     if (pageErrors.length) throw new Error(JSON.stringify(pageErrors));
     process.stdout.write(JSON.stringify(evaluation.result.value) + "\n");

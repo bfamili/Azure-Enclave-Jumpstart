@@ -1,14 +1,13 @@
 # Azure Enclave Jumpstart
 
-**Learn the architecture, build only what you need, and plan removal before paying for a forgotten lab.**
+**Learn where Azure Enclave fits, what it manages, and how to verify the boundary.**
 
-[Read the complete learning site](https://bfamili.github.io/Azure-Enclave-Jumpstart/)
+[Open Azure Enclave Jumpstart](https://bfamili.github.io/Azure-Enclave-Jumpstart/)
 
-An independent learning project by **Benyamin**: 23 searchable, responsive chapters,
-technical topic coverage of a 94-slide presentation, a sanitized real deployment
-and teardown case study, Microsoft-based lab infrastructure and guarded lifecycle
-scripts. The presentation itself, customer details and private operational evidence
-are **not published**.
+1. [Start with the architect's guide](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html) to see what Enclave is, what it isn't, and how it [fits alongside landing zones](https://bfamili.github.io/Azure-Enclave-Jumpstart/qualification.html#alz-comparison).
+2. [Walk through the Azure Portal](https://bfamili.github.io/Azure-Enclave-Jumpstart/portal-tour.html) with annotated guidance for Community, Enclave, Workload and connection views.
+3. [Design a private API path](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html#example-private-api), then [trace and compile the Bicep](https://bfamili.github.io/Azure-Enclave-Jumpstart/build-lab.html#compile-templates).
+4. [Read the field lessons](https://bfamili.github.io/Azure-Enclave-Jumpstart/field-notes.html#lite-experiment) on provisioning, diagnostics and the evidence needed to [verify teardown](https://bfamili.github.io/Azure-Enclave-Jumpstart/remove-lab.html#verify).
 
 ## Choose your learning track
 
@@ -45,16 +44,16 @@ python .\scripts\build_site.py --check --render
 
 ## Browse the learning guide
 
-The homepage organizes all **23 topics into five groups**: start/decide,
-design/connect, secure/operate, build/practise and sources/coverage. Three
-suggested learning paths provide starting points; topic cards can be filtered
-by group and title/description. Previous/next follows the same grouped sequence.
-Existing chapter URLs and section anchors remain.
+The homepage has a six-step learning path and a filterable library of **24
+topics**. Use **Monitor & troubleshoot** for log delivery, subscription
+prerequisites and ongoing maintenance. The [study guide and glossary](https://bfamili.github.io/Azure-Enclave-Jumpstart/content-map.html)
+help you review decisions and look up unfamiliar terms. Existing chapter URLs
+and section anchors remain.
 All chapters use the same current layout. Internal chapter, content and search
 links carry a build version so navigation does not reuse an older cached page
 layout; query filters and section destinations are preserved.
 
-Search now ranks **individual sections**, with chapter context, short excerpts
+Search ranks **individual sections**, with chapter context, short excerpts
 and direct section links. Use **Ctrl+K** (Command+K on macOS) or `/` to focus
 search, arrow keys to browse results, and Escape to close. Search is entirely
 local; no queries or reading progress are sent anywhere.
@@ -65,27 +64,10 @@ Light/dark mode follows your system unless you choose a theme; that preference
 is stored locally when browser storage is available. Print uses the light palette.
 The same static site works on GitHub Pages and from `site\index.html`.
 
-The [eight-view visual tour](https://bfamili.github.io/Azure-Enclave-Jumpstart/build-lab.html#portal-visual-route)
-connects Community, addressing, membership, hub capacity, Enclave settings and
-diagnostics to their detailed lessons. Original, clearly labeled recreations use
-fictional names rather than actual Portal captures. The private companion keeps
-all eight valid trial captures as flattened, redacted teaching copies, linked
-to the matching topics; neither originals nor redacted captures are published.
-
-## What to read
-
-- **[Enclave vs Azure landing zones](https://bfamili.github.io/Azure-Enclave-Jumpstart/qualification.html#alz-comparison):**
-  foundation versus managed boundary, control ownership, traffic, governance,
-  costs, decision examples and how both coexist in an existing estate.
-- **Product and design:** qualification, architecture, object model, network
-  design, flows, hybrid integration/DNS, catalog, identity and governance.
-- **Operation:** lifecycle costs, maintenance, migration/recovery and realistic
-  production-readiness boundaries.
-- **Hands-on:** offline exercises, lite/light/full build instructions, immutable
-  configuration capture, supported teardown and deliberate rebuild.
-- **Experience:** failed prerequisites, throttling, topology-count mismatch,
-  interrupted local cleanup, genuine provider failure, avoidable deletion-order
-  and progress-reporting mistakes, and separate infrastructure/billing proof.
+The Portal walkthrough combines seven official Microsoft Azure Docs screenshots
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited in the
+captions) with original teaching illustrations. Actual tenant captures and
+runtime evidence remain private.
 
 ## Live lab: explicit opt-in
 
@@ -137,10 +119,6 @@ time; neither an alert nor the controller enforces a billing cap.
 Disabling optional Bastion is a separate cost control, not a consequence of a
 smaller CIDR. Verify both the API setting and the actual absence of Bastion
 resources. No invoice-measured savings or globally cheapest deployment is claimed.
-The [learning walkthrough](https://bfamili.github.io/Azure-Enclave-Jumpstart/build-lab.html#portal-walkthrough)
-explains the distinct Community/Enclave portal views with an original schematic.
-Actual portal screenshots and their account details stay private in ignored
-`.lab\portal-screenshots`; they are not published as course assets.
 
 **Live evidence, December 15:** the initial Bastion-on iteration encountered
 `TAUserDoesNotHavePermissions`. Its partial capture contained 23 ARM resources
@@ -205,7 +183,7 @@ checks and Bicep compilation do **not** establish successful live deployment,
 teardown or rebuild. Mission type-metadata warnings limit compile-time property
 validation. Demo endpoint/security rules are not a production baseline. Read
 the [validation notes](VALIDATION.md) and
-[source/coverage chapter](https://bfamili.github.io/Azure-Enclave-Jumpstart/references.html).
+[Microsoft Learn and lab source](https://bfamili.github.io/Azure-Enclave-Jumpstart/references.html).
 Case-study timestamps are historical, not live monitoring or final billing proof.
 
 Original code and prose are [MIT licensed](LICENSE). This is not an official

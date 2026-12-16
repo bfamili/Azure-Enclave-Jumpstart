@@ -137,18 +137,30 @@ class SiteTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "must not be published"):
                 module.check_public_data(root)
 
-    def test_complete_coverage_checks_unknown_chapter_mapping(self):
+    def test_portal_walkthrough_resolves_annotated_views_without_duplicating_search_text(self):
+        chapters = module.load_chapters()
+        portal = next(chapter for chapter in chapters if chapter["slug"] == "portal-tour")
+        html = module.page(portal, chapters, "test")
+        self.assertIn('id="members"', html)
+        self.assertIn("A row answers a relationship question.", html)
+        self.assertIn("Settings describe intended destinations.", html)
+        entries = module.build_search_index(chapters, "test")
+        matches = [entry["url"] for entry in entries if "A row answers a relationship question." in entry["text"]]
+        self.assertEqual(matches, ["object-model.html?v=test#portal-enclave-membership"])
+
+    def test_portal_walkthrough_rejects_a_reference_to_a_non_illustrated_section(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             content = root / "content"
             content.mkdir()
             (content / "lab-guide.json").write_text(json.dumps({"chapters": [
-                {"slug": "index", "sections": []}
+                {"slug": "index", "sections": [
+                    {"id": "intro", "html": "<p>Lesson without a diagram.</p>"},
+                    {"id": "tour", "html": "<p>Portal tour.</p>", "visual": "index#intro"},
+                ]},
             ]}), encoding="utf-8")
             (content / "chapters.json").write_text('{"chapters":[]}', encoding="utf-8")
-            entries = [{"slide": number, "chapters": ["missing"]} for number in range(1, 95)]
-            (content / "deck-coverage.json").write_text(json.dumps({"slideCount": 94, "entries": entries}), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "Unmapped"):
+            with self.assertRaisesRegex(ValueError, "Unknown Portal illustration: index#intro"):
                 module.load_chapters(root)
 
 

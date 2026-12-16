@@ -20,27 +20,32 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 REPO = "https://github.com/bfamili/Azure-Enclave-Jumpstart"
 PUBLIC_SITE = "https://bfamili.github.io/Azure-Enclave-Jumpstart/"
+PORTAL_IMAGES = (
+    "community-overview.png", "community-address-space.png", "community-dedicated-hubs.png",
+    "enclave-overview.png", "enclave-network.png", "workload-groups.png", "connection-status.png",
+)
 TOPIC_GROUPS = (
-    ("start", "Start & decide", ("index", "overview", "qualification")),
+    ("start", "Start here", ("index", "overview", "qualification", "portal-tour")),
     ("design", "Design & connect", ("architecture", "object-model", "network-design",
                                    "connectivity", "hybrid-integration", "hybrid-dns")),
     ("operate", "Secure & operate", ("identity-access", "governance", "service-catalog",
                                     "operations", "migration-recovery", "production-readiness")),
-    ("practise", "Build & practise", ("lifecycle-cost", "build-lab", "learning-lab",
+    ("practise", "Labs & field lessons", ("lifecycle-cost", "learning-lab", "build-lab",
                                      "remove-lab", "rebuild-lab", "field-notes")),
-    ("sources", "Sources & coverage", ("references", "content-map")),
+    ("sources", "Reference", ("content-map", "references")),
 )
 TOPIC_LABELS = {
-    "index": "Start here", "overview": "What is Azure Enclave?", "qualification": "Enclave vs landing zones",
+    "index": "Jumpstart home", "overview": "What is Azure Enclave?", "qualification": "Enclave vs landing zones",
+    "portal-tour": "Portal walkthrough",
     "architecture": "Architecture", "object-model": "Objects & ownership",
     "lifecycle-cost": "Costs & lifecycle", "network-design": "Network design",
     "connectivity": "Endpoints & connections", "hybrid-integration": "Hybrid integration",
     "hybrid-dns": "DNS", "service-catalog": "Service catalog", "identity-access": "Identity & access",
-    "governance": "Governance", "build-lab": "Build a lab", "operations": "Day-2 operations",
+    "governance": "Governance", "build-lab": "Build a lab", "operations": "Monitor & troubleshoot",
     "migration-recovery": "Migration & recovery", "production-readiness": "Production readiness",
     "remove-lab": "Remove a lab", "rebuild-lab": "Rebuild a lab",
-    "field-notes": "Field notes & statistics", "learning-lab": "Hands-on exercises",
-    "references": "Sources & limits", "content-map": "Topic coverage",
+    "field-notes": "Field lessons", "learning-lab": "Offline exercises",
+    "references": "Microsoft Learn & source code", "content-map": "Study guide & glossary",
 }
 THEME_SCRIPT = """<script>
   (() => {
@@ -84,7 +89,6 @@ def load_chapters(root=ROOT):
     chapters = []
     for name in ("lab-guide.json", "chapters.json"):
         chapters.extend(json.loads((root / "content" / name).read_text(encoding="utf-8"))["chapters"])
-    coverage = json.loads((root / "content" / "deck-coverage.json").read_text(encoding="utf-8"))
     slugs = [chapter["slug"] for chapter in chapters]
     if len(slugs) != len(set(slugs)) or "index" not in slugs:
         raise ValueError("Duplicate chapter or missing index")
@@ -94,25 +98,16 @@ def load_chapters(root=ROOT):
         identifiers = [section["id"] for section in chapter["sections"]]
         if len(identifiers) != len(set(identifiers)) or any(not re.fullmatch(r"[a-z0-9-]+", key) for key in identifiers):
             raise ValueError(f"Invalid/duplicate section anchor in {chapter['slug']}")
-    entries = coverage["entries"]
-    if coverage["slideCount"] != 94 or sorted(entry["slide"] for entry in entries) != list(range(1, 95)):
-        raise ValueError("Coverage must contain every supplied slide exactly once")
-    rows = []
-    for entry in entries:
-        if not entry["chapters"] or any(slug not in slugs for slug in entry["chapters"]):
-            raise ValueError(f"Unmapped slide: {entry['slide']}")
-        links = ", ".join(f'<a href="{escape(slug)}.html">{escape(slug.replace("-", " "))}</a>' for slug in entry["chapters"])
-        rows.append(f'<tr><td>{int(entry["slide"])}</td><td>{escape(entry["topic"])}</td>'
-                    f'<td>{escape(entry["disposition"])}</td><td>{links}<p>{escape(entry["note"])}</p></td></tr>')
-    chapters.append({
-        "slug": "content-map", "title": "Where every presentation topic went",
-        "description": "Coverage of all 94 supplied slides without publishing the presentation, identifying context or speaker notes.",
-        "sections": [{"id": "coverage", "title": "A transparent content map",
-                      "html": '<p>Repeated ideas were merged into substantial chapters. Customer-specific context was removed while reusable technical reasoning was retained. '
-                      'The original presentation, its images, contact details and private notes are not distributed.</p>'
-                      '<div class="table-wrap"><table><thead><tr><th>Slide</th><th>Sanitized topic</th><th>Treatment</th><th>Learning destination</th></tr></thead><tbody>'
-                      + "".join(rows) + "</tbody></table></div>"}],
-    })
+    sections = {f'{chapter["slug"]}#{section["id"]}': section
+                for chapter in chapters for section in chapter["sections"]}
+    for section in sections.values():
+        if "visual" in section:
+            target = sections.get(section["visual"])
+            if (not target or "visual" in target
+                    or not target["html"].startswith('<figure class="portal-illustration">')
+                    or not target["html"].endswith("</figure>")):
+                raise ValueError(f'Unknown Portal illustration: {section["visual"]}')
+            section["visualHtml"] = target["html"]
     grouped = [slug for _, _, slugs in TOPIC_GROUPS for slug in slugs]
     if len(grouped) != len(set(grouped)) or set(grouped) != {chapter["slug"] for chapter in chapters}:
         raise ValueError("Every chapter must belong to exactly one topic group")
@@ -124,20 +119,6 @@ def topic_group(slug):
 
 
 def topic_catalog(chapters):
-    group_slugs = {key: slugs for key, _, slugs in TOPIC_GROUPS}
-    paths = (
-        ("Understand the essentials", "Learn what Enclave owns, when it fits and how its objects relate.",
-         ("overview", "qualification", "architecture", "object-model")),
-        ("Design a connected boundary", "Work through ownership, architecture, networking and hybrid DNS.",
-         group_slugs["design"]),
-        ("Practise without surprises", "Start offline; understand cost, run exercises and plan supported cleanup.",
-         group_slugs["practise"]),
-    )
-    path_cards = "".join(
-        f'<a class="path-card" href="{slugs[0]}.html"><span class="eyebrow">{len(slugs)} topics / suggested path</span>'
-        f'<h3>{escape(title)}</h3><p>{escape(description)}</p><span class="card-action">Start learning &rarr;</span></a>'
-        for title, description, slugs in paths
-    )
     filters = '<button type="button" data-topic-filter="all" aria-pressed="true">All topics</button>' + "".join(
         f'<button type="button" data-topic-filter="{key}" aria-pressed="false">{escape(label)}</button>'
         for key, label, _ in TOPIC_GROUPS
@@ -151,13 +132,9 @@ def topic_catalog(chapters):
                      f'<span class="card-group">{escape(label)}</span><h3>{escape(TOPIC_LABELS[slug])}</h3>'
                      f'<p>{escape(chapter["description"])}</p><span class="card-action">{len(chapter["sections"])} sections &rarr;</span></a>')
     return (
-        '<section class="learning-paths" aria-labelledby="paths-title"><div class="section-heading">'
-        '<div><span class="eyebrow">Choose a direction</span><h2 id="paths-title">A useful place to begin</h2></div>'
-        '<p>Follow a suggested path or jump straight to a topic below.</p></div>'
-        f'<div class="path-grid">{path_cards}</div></section>'
         '<section id="browse-topics" aria-labelledby="browse-title"><div class="section-heading">'
-        '<div><span class="eyebrow">Your topic library</span><h2 id="browse-title">Find your next topic</h2></div>'
-        '<p>Concepts, design decisions, hands-on guidance and real lessons in one place.</p></div>'
+        '<div><span class="eyebrow">Topic library</span><h2 id="browse-title">Browse the course</h2></div>'
+        '<p>Find a lesson by topic, or use course search to find a specific section.</p></div>'
         '<div class="catalog-controls"><label for="topic-filter">Filter topics by title or description</label>'
         '<input id="topic-filter" type="search" placeholder="Try DNS, costs or recovery..." autocomplete="off">'
         f'<div class="topic-filters" aria-label="Topic groups">{filters}</div></div>'
@@ -170,6 +147,7 @@ def topic_catalog(chapters):
 
 def page(chapter, chapters, built_at):
     slug = chapter["slug"]
+    home = slug == "index"
     key, group_label, _ = topic_group(slug)
     menu = ""
     for group_key, label, slugs in TOPIC_GROUPS:
@@ -178,7 +156,8 @@ def page(chapter, chapters, built_at):
         menu += (f'<details class="nav-group"{" open" if group_key == key else ""}>'
                  f'<summary>{escape(label)} <span>{len(slugs)}</span></summary>{links}</details>')
     toc = "".join(f'<a href="#{escape(item["id"])}">{escape(item["title"])}</a>' for item in chapter["sections"])
-    body = "".join(f'<section id="{escape(item["id"])}"><h2>{escape(item["title"])}</h2>{item["html"]}</section>'
+    body = "".join(f'<section id="{escape(item["id"])}"><h2>{escape(item["title"])}</h2>'
+                   f'{item.get("visualHtml", "")}{item["html"]}</section>'
                    for item in chapter["sections"])
     text = Inspector()
     text.feed(body)
@@ -190,15 +169,29 @@ def page(chapter, chapters, built_at):
             item = chapters[index]
             neighbors.append(f'<a class="{label.lower()}" href="{item["slug"]}.html"><span>{label} topic</span>'
                              f'<strong>{escape(TOPIC_LABELS[item["slug"]])}</strong></a>')
-    catalog = topic_catalog(chapters) if slug == "index" else ""
-    hero_actions = ('<div class="hero-actions"><a href="overview.html">Start with the essentials &rarr;</a>'
-                    '<a href="qualification.html#alz-comparison">Enclave vs landing zones</a>'
-                    '<a href="#browse-topics">Explore all topics</a></div>') if catalog else ""
+    catalog = topic_catalog(chapters) if home else ""
+    breadcrumbs = (f'<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Jumpstart</a>'
+                   f'<span aria-hidden="true">/</span><a href="index.html?group={key}#browse-topics">{escape(group_label)}</a></nav>')
+    hero_actions = ('<div class="hero-actions"><a href="overview.html">What is Azure Enclave? &rarr;</a>'
+                    '<a href="portal-tour.html">Explore the Portal</a><a href="build-lab.html#offline">Open the lab</a></div>'
+                    '<p class="hero-links"><a href="#learning-route">Follow the learning path</a>'
+                    ' <span aria-hidden="true">&middot;</span> <a href="qualification.html#alz-comparison">Enclave vs landing zones</a>'
+                    ' <span aria-hidden="true">&middot;</span> <a href="#browse-topics">Browse all topics</a></p>') if home else ""
+    hero_topology = ('''
+<div class="hero-topology" aria-label="One community, one enclave, and one empty workload association">
+  <p class="eyebrow">The lab at a glance</p>
+  <div class="hero-layer"><strong>Community</strong><span>Shared networking and governance</span>
+    <div class="hero-layer"><strong>Enclave</strong><span>Isolated, service-managed network</span>
+      <div class="hero-layer"><strong>Workload</strong><span>Links an empty application resource group</span></div>
+    </div>
+  </div>
+  <p class="hero-note">Learn the resource model without deploying an app.</p>
+</div>''') if home else ""
     outline = (f'<aside class="outline"><div class="outline-inner"><p class="eyebrow">On this page</p>'
                f'<nav class="toc" aria-label="On this page">{toc}</nav>'
                '<label class="progress-label" for="reading-progress">Reading progress</label>'
                '<progress id="reading-progress" max="100" value="0">0%</progress>'
-               '<a class="outline-back" href="#main">Back to top &uarr;</a></div></aside>') if slug != "index" else ""
+               '<a class="outline-back" href="#main">Back to top &uarr;</a></div></aside>') if not home else ""
     theme_css = (ROOT / "web" / "theme.css").read_text(encoding="utf-8")
     asset_version = build_version(built_at)
     html = f"""<!doctype html>
@@ -213,20 +206,17 @@ def page(chapter, chapters, built_at):
 <div class="search" role="search" aria-label="Course search"><label class="sr-only" for="site-search">Search all topics and lesson text</label>
 <div class="search-field"><input id="site-search" type="search" placeholder="Search topics and lesson text..." autocomplete="off" aria-controls="search-results" aria-expanded="false"><kbd aria-hidden="true">Ctrl K</kbd></div>
 <p id="search-status" class="sr-only" aria-live="polite"></p><div id="search-panel" hidden><p id="search-summary"></p><ul id="search-results"></ul><p class="search-hint">Local search only. Arrow keys to browse; Escape to close.</p></div></div>
-<nav aria-label="Primary navigation"><a href="index.html#browse-topics">Explore</a><a href="learning-lab.html">Exercises</a><a href="{REPO}">GitHub</a></nav>
+<nav aria-label="Primary navigation"><a href="index.html#learning-route">Learn</a><a href="portal-tour.html">Portal</a><a href="build-lab.html">Lab</a><a href="{REPO}">GitHub</a></nav>
 <button id="theme-toggle" type="button" aria-label="Switch color theme" hidden>Theme</button></header>
-<div class="shell"><aside class="sidebar"><details class="chapter-menu" open><summary>Browse {len(chapters)} topics</summary><nav aria-label="All chapters">{menu}</nav></details>
-<p class="sidebar-note">An independent, offline-first learning guide. No sign-in or Azure resources needed to read.</p></aside>
-<main id="main" class="{"home" if slug == "index" else "lesson"}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Learning</a><span aria-hidden="true">/</span><a href="index.html?group={key}#browse-topics">{escape(group_label)}</a></nav>
-<header class="chapter-header"><div class="eyebrow">{"Your learning workspace" if slug == "index" else f"Topic {position + 1:02d} / {len(chapters)}"} <span class="read-time">&middot; {reading_minutes} min read{" below" if catalog else ""}</span></div>
-<h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{hero_actions}</header>
-{catalog}<details class="mobile-toc"><summary>In this topic &middot; {len(chapter["sections"])} sections</summary><nav class="toc" aria-label="Topic sections">{toc}</nav></details>
+<div class="shell"><aside class="sidebar"><details class="chapter-menu" open><summary>Browse topics</summary><nav aria-label="All chapters">{menu}</nav></details></aside>
+<main id="main" class="{"home" if home else "lesson"}">{"" if home else breadcrumbs}
+<header class="chapter-header{" home-hero" if home else ""}"><div><div class="eyebrow">{"Architecture, Portal, and labs" if home else escape(group_label)}{"" if home else f'<span class="read-time"> &middot; {reading_minutes} min read</span>'}</div>
+<h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{hero_actions}</div>{hero_topology}</header>
+{'' if home else f'<details class="mobile-toc"><summary>In this topic &middot; {len(chapter["sections"])} sections</summary><nav class="toc" aria-label="Topic sections">{toc}</nav></details>'}
 <article class="lesson-content" aria-label="Lesson content">{body}</article>
-<nav class="chapter-nav" aria-label="Chapter navigation">{''.join(neighbors)}</nav></main>{outline}</div>
-<footer><p>Created by Benyamin. An independent community learning project; not an official Microsoft product website.</p>
-<p>Site built <time>{built_at}</time>. Case-study observations have their own dated cutoffs; this is not live Azure monitoring.</p>
-<p>No original presentation, customer details, private Azure identifiers, billing records or recovery captures are published.
-<a href="references.html">Sources, attribution and limitations</a> &middot; <a href="content-map.html">94-slide topic coverage</a> &middot; <a href="{REPO}">Source on GitHub</a> &middot; <a href="{REPO}/blob/main/LICENSE">MIT license for original material</a>.</p></footer></body></html>"""
+{catalog}{'' if home else f'<nav class="chapter-nav" aria-label="Chapter navigation">{"".join(neighbors)}</nav>'}</main>{outline}</div>
+<footer><p>Azure Enclave Jumpstart &middot; Benyamin</p>
+<p><a href="references.html">Microsoft Learn &amp; source code</a> &middot; <a href="content-map.html#glossary">Glossary</a> &middot; <a href="{REPO}">GitHub</a> &middot; <a href="{REPO}/blob/main/LICENSE">MIT license</a></p></footer></body></html>"""
     return version_page_links(html, asset_version)
 
 
@@ -394,13 +384,17 @@ def main():
     for name in ("styles.css", "site.js", "learning-map.svg",
                  "community-enclave-walkthrough.svg", "community-enclave-walkthrough.excalidraw"):
         shutil.copyfile(ROOT / "web" / name, SITE / name)
+    portal = SITE / "portal"
+    portal.mkdir(exist_ok=True)
+    for name in PORTAL_IMAGES:
+        shutil.copyfile(ROOT / "web" / "portal" / name, portal / name)
     for chapter in chapters:
         html = page(chapter, chapters, built_at)
         (SITE / f"{chapter['slug']}.html").write_text(html, encoding="utf-8")
     search = build_search_index(chapters, version)
     (SITE / "search-index.js").write_text("window.SEARCH_INDEX = " + json.dumps(search) + ";\n", encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
-    report = {"builtAtUtc": built_at, "azureResourcesCreated": False, "originalPresentationPublished": False,
+    report = {"builtAtUtc": built_at, "azureResourcesCreated": False,
               "siteVersion": version, "topicGroups": len(TOPIC_GROUPS), "searchSections": len(search)}
     if args.check:
         report["links"] = validate_site(version=version)
@@ -422,14 +416,19 @@ def main():
                     or layout["headingCount"] != 1
                     or not all(layout[key] for key in ("searchWorks", "keyboardWorks", "themeWorks",
                                                        "navigationWorks", "documentLinksCurrent", "crossPageWorks",
-                                                       "topicFilterWorks", "outlineWorks", "printWorks"))
+                                                       "topicFilterWorks", "outlineWorks", "printWorks",
+                                                       "learningPathWorks", "portalImagesWork"))
                     or (cached and not layout.get("cachedLegacyPrimed"))):
                 raise ValueError(f"Learning UX failure: {slug} at {width}: {layout}")
             layouts[f"{slug}:{width}{':cached-legacy' if cached else ''}"] = layout
         report["layouts"] = layouts
     report["pageHashes"] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in SITE.glob("*.html")}
+    report["portalImageHashes"] = {
+        f"portal/{name}": hashlib.sha256((portal / name).read_bytes()).hexdigest() for name in PORTAL_IMAGES
+    }
     (SITE / "build-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({key: value for key, value in report.items() if key not in ("layouts", "pageHashes")}, indent=2))
+    print(json.dumps({key: value for key, value in report.items()
+                      if key not in ("layouts", "pageHashes", "portalImageHashes")}, indent=2))
     if args.render:
         print(f"PASS: {len(layouts)} desktop/mobile learning UX checks, including both themes and keyboard search")
 
