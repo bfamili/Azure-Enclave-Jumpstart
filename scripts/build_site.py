@@ -12,13 +12,14 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 REPO = "https://github.com/bfamili/Azure-Enclave-Jumpstart"
+PUBLIC_SITE = "https://bfamili.github.io/Azure-Enclave-Jumpstart/"
 TOPIC_GROUPS = (
     ("start", "Start & decide", ("index", "overview", "qualification")),
     ("design", "Design & connect", ("architecture", "object-model", "network-design",
@@ -30,7 +31,7 @@ TOPIC_GROUPS = (
     ("sources", "Sources & coverage", ("references", "content-map")),
 )
 TOPIC_LABELS = {
-    "index": "Start here", "overview": "What is Azure Enclave?", "qualification": "Is Enclave a fit?",
+    "index": "Start here", "overview": "What is Azure Enclave?", "qualification": "Enclave vs landing zones",
     "architecture": "Architecture", "object-model": "Objects & ownership",
     "lifecycle-cost": "Costs & lifecycle", "network-design": "Network design",
     "connectivity": "Endpoints & connections", "hybrid-integration": "Hybrid integration",
@@ -57,6 +58,26 @@ THEME_SCRIPT = """<script>
     document.documentElement.setAttribute("data-theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   }
 </script>"""
+
+
+def build_version(built_at):
+    return hashlib.sha256(built_at.encode("utf-8")).hexdigest()[:12]
+
+
+def chapter_url(url, version):
+    parts = urlsplit(url)
+    public = urlsplit(PUBLIC_SITE)
+    if (parts.scheme in ("", "http", "https")
+            and (not parts.netloc or parts.netloc.lower() == public.netloc)
+            and (parts.path == public.path.rstrip("/") or parts.path.startswith(public.path))):
+        relative = parts.path.removeprefix(public.path).lstrip("/")
+        if parts.path == public.path.rstrip("/"):
+            relative = ""
+        parts = parts._replace(scheme="", netloc="", path=relative or "index.html")
+    if parts.scheme or parts.netloc or not parts.path.endswith(".html"):
+        return url
+    query = [(key, value) for key, value in parse_qsl(parts.query, keep_blank_values=True) if key != "v"]
+    return urlunsplit(parts._replace(query=urlencode(query + [("v", version)])))
 
 
 def load_chapters(root=ROOT):
@@ -171,6 +192,7 @@ def page(chapter, chapters, built_at):
                              f'<strong>{escape(TOPIC_LABELS[item["slug"]])}</strong></a>')
     catalog = topic_catalog(chapters) if slug == "index" else ""
     hero_actions = ('<div class="hero-actions"><a href="overview.html">Start with the essentials &rarr;</a>'
+                    '<a href="qualification.html#alz-comparison">Enclave vs landing zones</a>'
                     '<a href="#browse-topics">Explore all topics</a></div>') if catalog else ""
     outline = (f'<aside class="outline"><div class="outline-inner"><p class="eyebrow">On this page</p>'
                f'<nav class="toc" aria-label="On this page">{toc}</nav>'
@@ -178,11 +200,12 @@ def page(chapter, chapters, built_at):
                '<progress id="reading-progress" max="100" value="0">0%</progress>'
                '<a class="outline-back" href="#main">Back to top &uarr;</a></div></aside>') if slug != "index" else ""
     theme_css = (ROOT / "web" / "theme.css").read_text(encoding="utf-8")
-    asset_version = hashlib.sha256(built_at.encode("utf-8")).hexdigest()[:12]
-    return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    asset_version = build_version(built_at)
+    html = f"""<!doctype html>
+<html lang="en" data-site-version="{asset_version}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{escape(chapter['description'], quote=True)}">
 <title>{escape(chapter['title'])} | Azure Enclave Jumpstart</title>
+<link rel="canonical" href="{PUBLIC_SITE}{slug}.html">
 {THEME_SCRIPT}<style>{theme_css}</style>
 <link rel="stylesheet" href="styles.css?v={asset_version}"><script defer src="search-index.js?v={asset_version}"></script><script defer src="site.js?v={asset_version}"></script></head>
 <body><a class="skip" href="#main">Skip to content</a>
@@ -197,8 +220,6 @@ def page(chapter, chapters, built_at):
 <main id="main" class="{"home" if slug == "index" else "lesson"}"><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Learning</a><span aria-hidden="true">/</span><a href="index.html?group={key}#browse-topics">{escape(group_label)}</a></nav>
 <header class="chapter-header"><div class="eyebrow">{"Your learning workspace" if slug == "index" else f"Topic {position + 1:02d} / {len(chapters)}"} <span class="read-time">&middot; {reading_minutes} min read{" below" if catalog else ""}</span></div>
 <h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{hero_actions}</header>
-<div class="notice learning-boundary"><strong>Offline first.</strong> Reading creates no Azure resources. Live profiles incur ongoing charges.
-<a href="build-lab.html#tracks">Compare learning tracks</a>. Reference examples are not production certification.</div>
 {catalog}<details class="mobile-toc"><summary>In this topic &middot; {len(chapter["sections"])} sections</summary><nav class="toc" aria-label="Topic sections">{toc}</nav></details>
 <article class="lesson-content" aria-label="Lesson content">{body}</article>
 <nav class="chapter-nav" aria-label="Chapter navigation">{''.join(neighbors)}</nav></main>{outline}</div>
@@ -206,14 +227,16 @@ def page(chapter, chapters, built_at):
 <p>Site built <time>{built_at}</time>. Case-study observations have their own dated cutoffs; this is not live Azure monitoring.</p>
 <p>No original presentation, customer details, private Azure identifiers, billing records or recovery captures are published.
 <a href="references.html">Sources, attribution and limitations</a> &middot; <a href="content-map.html">94-slide topic coverage</a> &middot; <a href="{REPO}">Source on GitHub</a> &middot; <a href="{REPO}/blob/main/LICENSE">MIT license for original material</a>.</p></footer></body></html>"""
+    return version_page_links(html, asset_version)
 
 
 class Inspector(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.ids, self.links, self.errors, self.text = set(), [], [], []
+        self.ids, self.links, self.anchors, self.errors, self.text = set(), [], [], [], []
         self.h1 = 0
         self.lang = self.viewport = False
+        self.site_version = None
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
@@ -221,6 +244,7 @@ class Inspector(HTMLParser):
             self.h1 += 1
         if tag == "html":
             self.lang = attrs.get("lang") == "en"
+            self.site_version = attrs.get("data-site-version")
         if tag == "meta" and attrs.get("name") == "viewport":
             self.viewport = True
         if attrs.get("id"):
@@ -231,6 +255,8 @@ class Inspector(HTMLParser):
             self.errors.append("Embedded or executable content is not allowed")
         if tag == "img" and ("alt" not in attrs or urlsplit(attrs.get("src", "")).scheme):
             self.errors.append("Unattributed or remote image")
+        if tag == "a" and attrs.get("href"):
+            self.anchors.append(attrs["href"])
         for key in ("href", "src"):
             if attrs.get(key):
                 self.links.append(attrs[key])
@@ -239,7 +265,39 @@ class Inspector(HTMLParser):
         self.text.append(data)
 
 
-def build_search_index(chapters):
+class DocumentLinks(HTMLParser):
+    def __init__(self, html, version):
+        super().__init__()
+        self.version, self.edits = version, []
+        self.offsets = [0]
+        for line in html.split("\n"):
+            self.offsets.append(self.offsets[-1] + len(line) + 1)
+
+    def handle_starttag(self, tag, attributes):
+        if tag != "a":
+            return
+        href = dict(attributes).get("href")
+        if not href or chapter_url(href, self.version) == href:
+            return
+        rendered = []
+        for key, value in attributes:
+            if key == "href":
+                value = chapter_url(value, self.version)
+            rendered.append(key if value is None else f'{key}="{escape(value, quote=True)}"')
+        line, column = self.getpos()
+        start = self.offsets[line - 1] + column
+        self.edits.append((start, start + len(self.get_starttag_text()), "<a " + " ".join(rendered) + ">"))
+
+
+def version_page_links(html, version):
+    parser = DocumentLinks(html, version)
+    parser.feed(html)
+    for start, end, replacement in reversed(parser.edits):
+        html = html[:start] + replacement + html[end:]
+    return html
+
+
+def build_search_index(chapters, version):
     entries = []
     for chapter in chapters:
         for section in chapter["sections"]:
@@ -248,19 +306,24 @@ def build_search_index(chapters):
             entries.append({
                 "title": section["title"], "chapter": chapter["title"],
                 "group": topic_group(chapter["slug"])[1],
-                "url": f'{chapter["slug"]}.html#{section["id"]}',
+                "url": chapter_url(f'{chapter["slug"]}.html#{section["id"]}', version),
                 "text": re.sub(r"\s+", " ", " ".join(inspector.text)).strip(),
             })
     return entries
 
 
-def validate_site(site=SITE):
+def validate_site(site=SITE, version=None):
     parsed = {}
     for path in site.glob("*.html"):
         inspector = Inspector()
         inspector.feed(path.read_text(encoding="utf-8"))
         if inspector.errors or inspector.h1 != 1 or not inspector.lang or not inspector.viewport:
             raise ValueError(f"Invalid page: {path.name}: {inspector.errors}")
+        if version:
+            if inspector.site_version != version or "theme-toggle" not in inspector.ids:
+                raise ValueError(f"Legacy/mixed page shell: {path.name}")
+            if any(chapter_url(link, version) != link for link in inspector.anchors):
+                raise ValueError(f"Unversioned chapter link: {path.name}")
         parsed[path.resolve()] = inspector
     references = 0
     for path, inspector in parsed.items():
@@ -327,38 +390,42 @@ def main():
     chapters = load_chapters()
     SITE.mkdir(exist_ok=True)
     built_at = datetime.now(timezone.utc).isoformat()
+    version = build_version(built_at)
     for name in ("styles.css", "site.js", "learning-map.svg",
                  "community-enclave-walkthrough.svg", "community-enclave-walkthrough.excalidraw"):
         shutil.copyfile(ROOT / "web" / name, SITE / name)
     for chapter in chapters:
         html = page(chapter, chapters, built_at)
         (SITE / f"{chapter['slug']}.html").write_text(html, encoding="utf-8")
-    search = build_search_index(chapters)
+    search = build_search_index(chapters, version)
     (SITE / "search-index.js").write_text("window.SEARCH_INDEX = " + json.dumps(search) + ";\n", encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
     report = {"builtAtUtc": built_at, "azureResourcesCreated": False, "originalPresentationPublished": False,
-              "topicGroups": len(TOPIC_GROUPS), "searchSections": len(search)}
+              "siteVersion": version, "topicGroups": len(TOPIC_GROUPS), "searchSections": len(search)}
     if args.check:
-        report["links"] = validate_site()
+        report["links"] = validate_site(version=version)
         report["publicFilesChecked"] = check_public_data()
     if args.render:
         browser = find_browser()
         layouts = {}
-        for chapter in chapters:
-            for width in (1680, 390):
-                result = subprocess.run(
-                    ["node", str(ROOT / "scripts" / "render_site.cjs"), "--browser", browser,
-                     "--url", (SITE / f"{chapter['slug']}.html").as_uri() + "?validate=1",
-                     "--width", str(width)], capture_output=True, timeout=90, check=True,
-                )
-                layout = json.loads(result.stdout)
-                if (layout["viewportWidth"] != width or layout["documentWidth"] > width
-                        or layout["headingCount"] != 1
-                        or not all(layout[key] for key in ("searchWorks", "keyboardWorks", "themeWorks",
-                                                           "navigationWorks", "topicFilterWorks", "outlineWorks",
-                                                           "printWorks"))):
-                    raise ValueError(f"Learning UX failure: {chapter['slug']} at {width}: {layout}")
-                layouts[f"{chapter['slug']}:{width}"] = layout
+        cases = [(chapter["slug"], width, False) for chapter in chapters for width in (1680, 390)]
+        cases.append(("network-design", 390, True))
+        for slug, width, cached in cases:
+            result = subprocess.run(
+                ["node", str(ROOT / "scripts" / "render_site.cjs"), "--browser", browser,
+                 "--url", (SITE / f"{slug}.html").as_uri() + "?validate=1",
+                 "--width", str(width)] + (["--stale-page", "architecture.html"] if cached else []),
+                capture_output=True, timeout=90, check=True,
+            )
+            layout = json.loads(result.stdout)
+            if (layout["viewportWidth"] != width or layout["documentWidth"] > width
+                    or layout["headingCount"] != 1
+                    or not all(layout[key] for key in ("searchWorks", "keyboardWorks", "themeWorks",
+                                                       "navigationWorks", "documentLinksCurrent", "crossPageWorks",
+                                                       "topicFilterWorks", "outlineWorks", "printWorks"))
+                    or (cached and not layout.get("cachedLegacyPrimed"))):
+                raise ValueError(f"Learning UX failure: {slug} at {width}: {layout}")
+            layouts[f"{slug}:{width}{':cached-legacy' if cached else ''}"] = layout
         report["layouts"] = layouts
     report["pageHashes"] = {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for path in SITE.glob("*.html")}
     (SITE / "build-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

@@ -1,7 +1,9 @@
 const { spawn } = require("node:child_process");
 const { promises: fs } = require("node:fs");
+const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
+const { fileURLToPath } = require("node:url");
 
 const pairs = process.argv.slice(2);
 const args = {};
@@ -27,6 +29,7 @@ async function main() {
   let exited = false;
   let spawnError;
   let socket;
+  let fixture;
   let closed = false;
   let sequence = 0;
   const pending = new Map();
@@ -81,8 +84,61 @@ async function main() {
     await send("Runtime.enable");
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     await send("Emulation.setDeviceMetricsOverride", { width, height: 1180, deviceScaleFactor: 1, mobile: width < 760 });
-    const navigation = await send("Page.navigate", { url: args.url });
-    if (navigation.errorText) throw new Error(navigation.errorText);
+    const waitForLoad = () => new Promise((resolve, reject) => {
+      const receive = (event) => {
+        if (JSON.parse(event.data).method !== "Page.loadEventFired") return;
+        clearTimeout(timeout);
+        socket.removeEventListener("message", receive);
+        resolve();
+      };
+      const timeout = setTimeout(() => {
+        socket.removeEventListener("message", receive);
+        reject(new Error("Page did not finish loading"));
+      }, 20000);
+      socket.addEventListener("message", receive);
+    });
+    const navigate = async (url) => {
+      const loaded = waitForLoad();
+      await send("Page.navigate", { url });
+      await loaded;
+    };
+    let url = args.url;
+    if (args["stale-page"]) {
+      if (!/^[a-z-]+\.html$/.test(args["stale-page"])) throw new Error("Invalid stale-page fixture");
+      const source = fileURLToPath(args.url);
+      const version = (await fs.readFile(source, "utf8")).match(/data-site-version="([a-f0-9]+)"/)?.[1];
+      if (!version) throw new Error("Missing document build version");
+      fixture = http.createServer(async (request, response) => {
+        const target = new URL(request.url, "http://127.0.0.1");
+        const name = target.pathname.slice(1);
+        if (!/^[a-z0-9.-]+\.(html|css|js|svg|json|excalidraw)$/.test(name)) {
+          response.writeHead(404).end();
+          return;
+        }
+        try {
+          const legacy = name === args["stale-page"] && target.searchParams.get("v") !== version;
+          const body = legacy ? '<!doctype html><title>Retired cached layout</title><h1>Retired cached layout</h1>' :
+            await fs.readFile(path.join(path.dirname(source), name));
+          const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml" };
+          response.writeHead(200, {
+            "Content-Type": `${types[path.extname(name)] || "application/json"}; charset=utf-8`,
+            "Cache-Control": "public, max-age=600",
+          }).end(body);
+        } catch { response.writeHead(404).end(); }
+      });
+      await new Promise((resolve, reject) => {
+        fixture.once("error", reject);
+        fixture.listen(0, "127.0.0.1", resolve);
+      });
+      const origin = `http://127.0.0.1:${fixture.address().port}/`;
+      await navigate(origin + args["stale-page"]);
+      const primed = await send("Runtime.evaluate", {
+        expression: 'document.title === "Retired cached layout"', returnByValue: true,
+      });
+      if (!primed.result.value) throw new Error("Legacy HTML cache fixture was not primed");
+      url = origin + path.basename(source) + new URL(args.url).search;
+    }
+    await navigate(url);
     await send("Runtime.evaluate", {
       expression: `new Promise(resolve => {
         const ready = () => document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -110,6 +166,9 @@ async function main() {
         const escapeWorks = panel.hidden && document.activeElement === search;
         search.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }));
         const shortcutReopens = !panel.hidden && results.children.length > 0;
+        input(search, "landing zones");
+        const comparisonDiscoverable = [...results.querySelectorAll("a")].some(link =>
+          new URL(link.href).pathname.endsWith("/qualification.html") && new URL(link.href).hash === "#alz-comparison");
         input(search, "__no_matching_jumpstart_content__");
         const noMatches = results.children.length === 0 && !panel.hidden &&
           document.getElementById("search-status").textContent.startsWith("No matching");
@@ -129,6 +188,11 @@ async function main() {
         const themeWorks = themeChanges && document.documentElement.dataset.theme === theme;
         const menu = document.querySelector(".chapter-menu");
         const active = document.querySelectorAll('nav[aria-label="All chapters"] a[aria-current="page"]');
+        const documentLinksCurrent = [...document.querySelectorAll("a[href]")].every(link => {
+          const target = new URL(link.href);
+          return link.getAttribute("href").startsWith("#") || target.origin !== location.origin ||
+            !target.pathname.endsWith(".html") || target.searchParams.get("v") === document.documentElement.dataset.siteVersion;
+        }) && hits.every(link => new URL(link.href).searchParams.get("v") === document.documentElement.dataset.siteVersion);
         let navigationWorks = active.length === 1 && active[0].closest(".nav-group").open &&
           new URL(active[0].href).pathname === location.pathname &&
           document.querySelectorAll(".nav-group").length === 5;
@@ -185,9 +249,9 @@ async function main() {
           viewportWidth: innerWidth,
           documentWidth: Math.max(document.documentElement.scrollWidth, darkWidth),
           headingCount: document.querySelectorAll("h1").length,
-          searchWorks: hasMatches && noMatches && panel.hidden,
+          searchWorks: hasMatches && comparisonDiscoverable && noMatches && panel.hidden,
           keyboardWorks: arrowsWork && escapeWorks && shortcutWorks && shortcutReopens,
-          themeWorks, navigationWorks, topicFilterWorks, outlineWorks,
+          themeWorks, navigationWorks, documentLinksCurrent, topicFilterWorks, outlineWorks,
         };
       })()`,
       returnByValue: true,
@@ -222,6 +286,34 @@ async function main() {
       const capture = await send("Page.captureScreenshot", { format: "png" });
       await fs.writeFile(args.screenshot, Buffer.from(capture.data, "base64"));
     }
+    const target = await send("Runtime.evaluate", {
+      expression: `(() => {
+        const destination = location.pathname.endsWith("/architecture.html") ? "network-design.html" : "architecture.html";
+        const link = [...document.querySelectorAll('nav[aria-label="All chapters"] a')].find(
+          item => new URL(item.href).pathname.endsWith("/" + destination));
+        link.closest(".nav-group").open = true;
+        link.closest(".chapter-menu").open = true;
+        link.scrollIntoView({ block: "center" });
+        const box = link.getBoundingClientRect();
+        return { url: link.href, version: document.documentElement.dataset.siteVersion,
+          x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      })()`,
+      returnByValue: true,
+    });
+    const loaded = waitForLoad();
+    const { x, y } = target.result.value;
+    await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
+    await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
+    await loaded;
+    const arrived = await send("Runtime.evaluate", {
+      expression: `location.href === ${JSON.stringify(target.result.value.url)} &&
+        document.documentElement.dataset.siteVersion === ${JSON.stringify(target.result.value.version)} &&
+        !!document.getElementById("theme-toggle") && Array.isArray(window.SEARCH_INDEX)`,
+      returnByValue: true,
+    });
+    evaluation.result.value.crossPageWorks = arrived.result.value === true;
+    if (args["stale-page"]) evaluation.result.value.cachedLegacyPrimed = true;
+    if (pageErrors.length) throw new Error(JSON.stringify(pageErrors));
     process.stdout.write(JSON.stringify(evaluation.result.value) + "\n");
   } finally {
     if (socket && !closed) {
@@ -234,6 +326,10 @@ async function main() {
       for (let count = 0; !exited && count < 20; count++) await delay(100);
     }
     for (const request of pending.values()) clearTimeout(request.timeout);
+    if (fixture) {
+      fixture.closeAllConnections();
+      await new Promise(resolve => fixture.close(resolve));
+    }
     await fs.rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 });
   }
 }

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from urllib.parse import parse_qs, urlsplit
 
 
 spec = importlib.util.spec_from_file_location("site_builder", Path(__file__).resolve().parents[1] / "scripts" / "build_site.py")
@@ -21,7 +22,14 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(home.count('class="topic-card"'), len(chapters))
         for chapter in chapters:
             html = module.page(chapter, chapters, "test")
-            self.assertIn(f'href="{chapter["slug"]}.html" aria-current="page"', html)
+            self.assertIn(f'href="{chapter["slug"]}.html?v={module.build_version("test")}" aria-current="page"', html)
+            inspector = module.Inspector()
+            inspector.feed(html)
+            self.assertEqual(inspector.site_version, module.build_version("test"))
+            for link in inspector.anchors:
+                uri = urlsplit(link)
+                if not uri.scheme and uri.path.endswith(".html"):
+                    self.assertEqual(parse_qs(uri.query)["v"], [inspector.site_version])
             for section in chapter["sections"]:
                 self.assertIn(f'id="{section["id"]}"', html)
         self.assertLess(home.index('get("scoutTheme")'), home.index('src="site.js?'))
@@ -29,15 +37,68 @@ class SiteTests(unittest.TestCase):
 
     def test_search_indexes_section_headings_and_text_with_existing_deep_links(self):
         chapters = module.load_chapters()
-        entries = module.build_search_index(chapters)
+        entries = module.build_search_index(chapters, "current")
         expected = [(chapter, section) for chapter in chapters for section in chapter["sections"]]
         self.assertEqual(len(entries), len(expected))
         for entry, (chapter, section) in zip(entries, expected):
-            self.assertEqual(entry["url"], f'{chapter["slug"]}.html#{section["id"]}')
+            self.assertEqual(entry["url"], f'{chapter["slug"]}.html?v=current#{section["id"]}')
             self.assertEqual(entry["title"], section["title"])
             self.assertEqual(entry["chapter"], chapter["title"])
             self.assertTrue(entry["group"])
         self.assertTrue(any("TAUserDoesNotHavePermissions" in entry["text"] for entry in entries))
+
+    def test_document_urls_preserve_filters_fragments_and_external_sources(self):
+        examples = (
+            ("architecture.html#design", "architecture.html?v=current#design"),
+            ("index.html?group=design&v=old&scoutTheme=dark#browse-topics",
+             "index.html?group=design&scoutTheme=dark&v=current#browse-topics"),
+            ("index.html?tag=a&tag=b&empty=", "index.html?tag=a&tag=b&empty=&v=current"),
+            (module.PUBLIC_SITE + "architecture.html#design", "architecture.html?v=current#design"),
+            ("/Azure-Enclave-Jumpstart/architecture.html", "architecture.html?v=current"),
+            (module.PUBLIC_SITE.rstrip("/") + "?group=design", "index.html?group=design&v=current"),
+            ("#design", "#design"),
+            ("learning-map.svg", "learning-map.svg"),
+            ("https://learn.microsoft.com/example.html#source", "https://learn.microsoft.com/example.html#source"),
+            ("https://bfamili.github.io/another-project/index.html", "https://bfamili.github.io/another-project/index.html"),
+        )
+        for original, expected in examples:
+            with self.subTest(url=original):
+                self.assertEqual(module.chapter_url(original, "current"), expected)
+
+    def test_link_rewriting_preserves_lesson_text_code_and_attributes(self):
+        source = """<!doctype html>\r
+<script>const example = '<a href="architecture.html">';</script>
+<!-- <a href="architecture.html">Old example</a> -->
+<section id="keep"><p>Community &amp; Enclave</p>
+<a title='Design > examples' href='architecture.html?group=design&amp;v=old#drawing'>Read &amp; learn</a>
+<code>&lt;a href="architecture.html"&gt;</code><a href="#keep">Stay here</a></section>"""
+        updated = module.version_page_links(source, "current")
+        before, after = module.Inspector(), module.Inspector()
+        before.feed(source)
+        after.feed(updated)
+        self.assertEqual(before.text, after.text)
+        self.assertEqual(before.ids, after.ids)
+        self.assertIn('<script>const example = \'<a href="architecture.html">\';</script>', updated)
+        self.assertIn('<!-- <a href="architecture.html">Old example</a> -->', updated)
+        self.assertIn('title="Design &gt; examples"', updated)
+        self.assertIn("architecture.html?group=design&v=current#drawing", after.anchors)
+        self.assertEqual(updated, module.version_page_links(updated, "current"))
+
+    def test_current_build_rejects_mixed_shells_and_unversioned_links(self):
+        chapters = module.load_chapters()
+        html = module.page(chapters[0], chapters, "test")
+        version = module.build_version("test")
+        cases = (
+            (html.replace(f'data-site-version="{version}"', 'data-site-version="old"'), "Legacy/mixed"),
+            (html.replace(f"architecture.html?v={version}", "architecture.html", 1), "Unversioned chapter"),
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for invalid, message in cases:
+                with self.subTest(message=message):
+                    (root / "index.html").write_text(invalid, encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, message):
+                        module.validate_site(root, version=version)
 
     def test_broken_anchor_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:

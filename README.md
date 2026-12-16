@@ -50,6 +50,9 @@ design/connect, secure/operate, build/practise and sources/coverage. Three
 suggested learning paths provide starting points; topic cards can be filtered
 by group and title/description. Previous/next follows the same grouped sequence.
 Existing chapter URLs and section anchors remain.
+All chapters use the same current layout. Internal chapter, content and search
+links carry a build version so navigation does not reuse an older cached page
+layout; query filters and section destinations are preserved.
 
 Search now ranks **individual sections**, with chapter context, short excerpts
 and direct section links. Use **Ctrl+K** (Command+K on macOS) or `/` to focus
@@ -62,8 +65,18 @@ Light/dark mode follows your system unless you choose a theme; that preference
 is stored locally when browser storage is available. Print uses the light palette.
 The same static site works on GitHub Pages and from `site\index.html`.
 
+The [eight-view visual tour](https://bfamili.github.io/Azure-Enclave-Jumpstart/build-lab.html#portal-visual-route)
+connects Community, addressing, membership, hub capacity, Enclave settings and
+diagnostics to their detailed lessons. Original, clearly labeled recreations use
+fictional names rather than actual Portal captures. The private companion keeps
+all eight valid trial captures as flattened, redacted teaching copies, linked
+to the matching topics; neither originals nor redacted captures are published.
+
 ## What to read
 
+- **[Enclave vs Azure landing zones](https://bfamili.github.io/Azure-Enclave-Jumpstart/qualification.html#alz-comparison):**
+  foundation versus managed boundary, control ownership, traffic, governance,
+  costs, decision examples and how both coexist in an existing estate.
 - **Product and design:** qualification, architecture, object model, network
   design, flows, hybrid integration/DNS, catalog, identity and governance.
 - **Operation:** lifecycle costs, maintenance, migration/recovery and realistic

@@ -107,6 +107,43 @@ progress have no telemetry. Print uses the light palette even when reading dark.
 The build report records topic-group/search-section counts alongside per-page
 hashes and the actual interaction results.
 
+### Follow-up: one layout, versioned navigation and visual lessons
+
+The reported mixed-layout symptom was consistent with a cached old HTML page:
+all 23 origin pages already matched the new published shell, while GitHub Pages
+returned `Cache-Control: max-age=600`. Previously only CSS/JavaScript URLs had
+build versions. Every internal chapter link now carries the same build version,
+including raw lesson links, topic cards, navigation, filters and section-search
+results. Stable chapter paths/anchors remain, and canonical URLs omit the cache
+version. The build rejects mixed page shells and unversioned chapter links.
+The repeated offline/cost/certification banner was removed from every page;
+track-specific explanations remain in the lab guide.
+
+The visual tour adds eight original, labeled recreations beside the relevant
+topics, with fictional identifiers and explicit distinctions between settings,
+parent state and independently verified results. The course now has 134
+searchable sections. The actual eight valid trial screenshots, redacted
+derivatives and linked offline companion remain private and ignored. Redaction
+crops account/directory headers, flattens opaque masks over identifying values
+into new PNGs, and records original/derivative hashes without modifying originals.
+
+Follow-up validation: 14 Python tests and 27 mocked safety checks passed.
+All 23 pages at both widths now include a real cross-document click into the
+current shell. A 47th browser case first caches retired Architecture HTML under
+its bare URL, then follows Network design's sidebar link and verifies that the
+versioned destination loads the new layout. This is a local cache regression,
+not a claim about every browser or an Azure live test.
+
+The existing qualification chapter is now visibly named **Enclave vs landing
+zones** in navigation and linked directly from the homepage. Its expanded
+comparison covers platform/workload landing zones, managed-boundary ownership,
+traffic authorization, policy, application responsibilities, cost drivers and
+selection scenarios, followed by a coexistence example. The private source
+presentation's relevant conceptual material was reviewed without publishing
+its file, customer references or slides. Current Microsoft landing-zone,
+shared-responsibility and coexistence documentation grounds the public text.
+Browser search checks verify that `landing zones` finds the comparison section.
+
 ## Historical publication validation
 
 Local checks recorded on December 11, 2026. This is not a live Azure
