@@ -1,5 +1,18 @@
 # Validation record and limits
 
+## December 17, 2026: networking defaults and first workload
+
+The overview compares seven network scenarios. The Portal walkthrough follows
+one workload from an empty linked resource group to a separate App Service
+deployment. These are documented examples, not a live deployment.
+
+- All 26 chapters and 246 previous section anchors remain. The course now has
+  248 searchable sections and 2,233 local references.
+- All 20 Python tests, 27 offline safety checks and both JavaScript syntax
+  checks passed. The 53 browser cases covered the desktop sidebar, mobile
+  course menu, scenario cards and cached navigation. After moving lab guidance
+  out of the overview, all five edited chapters passed desktop and mobile checks.
+
 ## December 17, 2026: guided architecture workshop
 
 The workshop follows a fictional reporting app from the first isolation

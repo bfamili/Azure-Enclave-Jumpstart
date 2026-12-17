@@ -4,12 +4,18 @@
 
 [Open Azure Enclave Jumpstart](https://bfamili.github.io/Azure-Enclave-Jumpstart/)
 
+A **community** groups enclaves around shared networking and policies. Each
+**enclave** has its own virtual network. A **workload** links application
+resource groups to an enclave. Sharing a community doesn't connect the apps.
+[See how the pieces fit](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html#managed-boundary)
+and [compare default access by scenario](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html#network-scenarios).
+
 1. [Start with the architect's guide](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html) to see what Enclave is, what it isn't, and how it [fits alongside landing zones](https://bfamili.github.io/Azure-Enclave-Jumpstart/qualification.html#alz-comparison).
-2. [Walk through the Azure Portal](https://bfamili.github.io/Azure-Enclave-Jumpstart/portal-tour.html) with annotated guidance for Community, Enclave, Workload and connection views.
+2. [Walk through the Azure portal](https://bfamili.github.io/Azure-Enclave-Jumpstart/portal-tour.html) and [create your first workload](https://bfamili.github.io/Azure-Enclave-Jumpstart/portal-tour.html#first-workload). Find the right resource group, then see how a web app gets deployed and verified separately.
 3. [Design a private API path](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html#example-private-api), then [trace and compile the Bicep](https://bfamili.github.io/Azure-Enclave-Jumpstart/build-lab.html#compile-templates).
 4. [Read the field lessons](https://bfamili.github.io/Azure-Enclave-Jumpstart/field-notes.html#lite-experiment) on provisioning, diagnostics and the evidence needed to [verify teardown](https://bfamili.github.io/Azure-Enclave-Jumpstart/remove-lab.html#verify).
 
-## Choose your learning track
+## Compare lab profiles
 
 | Track | Azure footprint | Purpose |
 |---|---|---|
@@ -44,19 +50,22 @@ python .\scripts\build_site.py --check --render
 
 ## Browse the learning guide
 
-Start with the [research workshop](https://bfamili.github.io/Azure-Enclave-Jumpstart/index.html#workshop).
-An analyst needs a risk score from a private API. In **15 minutes**, compare
-Enclave with a landing zone and find the controls in the Portal. In **45
-minutes**, draw the networks and decide who can call the API. The **90-minute
-workshop** adds a private web app, a failed request, cost estimates and a
-migration rehearsal. Use the editable diagrams and worked answers without
-deploying the example.
+[Choose your learning path](https://bfamili.github.io/Azure-Enclave-Jumpstart/index.html#workshop)
+based on what you want to learn. All three paths use examples you can work
+through without deploying resources.
 
-The homepage also has an eight-card learning path and a filterable library of **26
-topics** in five groups: *Start here*, *Design & connect*, *Secure & operate*,
+| Time | Focus | What you'll do |
+|---|---|---|
+| 15 minutes | [First look](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html) | Compare Enclave with a landing zone and find the key resources in the Azure portal. |
+| 45 minutes | [Architecture](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html#research-brief) | Draw network boundaries and trace a request to a private API. |
+| 90 minutes | [Practice](https://bfamili.github.io/Azure-Enclave-Jumpstart/learning-lab.html#workshop-plan) | Plan a private application, troubleshoot a request, estimate costs and rehearse a migration. |
+
+The [full course](https://bfamili.github.io/Azure-Enclave-Jumpstart/index.html#learning-route)
+includes a filterable library of **26 topics** in five groups:
+*Start here*, *Design & connect*, *Secure & operate*,
 *Labs & field lessons* and *Reference*. Every lesson opens with a short **In
 plain English** summary and ends with links to the official Microsoft Learn pages
-it draws on. Existing chapter URLs and section anchors remain.
+it draws on.
 
 | You want to | Go to |
 |---|---|
@@ -78,8 +87,9 @@ and direct section links. Use **Ctrl+K** (Command+K on macOS) or `/` to focus
 search, arrow keys to browse results, and Escape to close. Search is entirely
 local; no queries or reading progress are sent anywhere.
 
-Grouped chapter navigation, a desktop section outline, mobile section menus,
-estimated reading time and previous/next topics help you keep your place.
+Choose a chapter directly from the desktop sidebar or open **Course contents**
+on smaller screens. Use **On this page** or **In this topic** to jump to a
+section within the current chapter.
 Light/dark mode follows your system unless you choose a theme; that preference
 is stored locally when browser storage is available. Print uses the light palette.
 The same static site works on GitHub Pages and from `site\index.html`.

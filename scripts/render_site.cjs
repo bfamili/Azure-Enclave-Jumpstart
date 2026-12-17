@@ -186,22 +186,30 @@ async function main() {
         const darkWidth = document.documentElement.scrollWidth;
         toggle.click();
         const themeWorks = themeChanges && document.documentElement.dataset.theme === theme;
-        const menu = document.querySelector(".chapter-menu");
+        const menu = document.getElementById("course-links");
+        const courseToggle = document.getElementById("course-toggle");
         const active = document.querySelectorAll('nav[aria-label="All chapters"] a[aria-current="page"]');
         const documentLinksCurrent = [...document.querySelectorAll("a[href]")].every(link => {
           const target = new URL(link.href);
           return link.getAttribute("href").startsWith("#") || target.origin !== location.origin ||
             !target.pathname.endsWith(".html") || target.searchParams.get("v") === document.documentElement.dataset.siteVersion;
         }) && hits.every(link => new URL(link.href).searchParams.get("v") === document.documentElement.dataset.siteVersion);
-        let navigationWorks = active.length === 1 && active[0].closest(".nav-group").open &&
+        let navigationWorks = active.length === 1 && !menu.querySelector("details") &&
           new URL(active[0].href).pathname === location.pathname &&
           document.querySelectorAll(".nav-group").length === 5;
+        const currentVisible = () => {
+          const link = active[0].getBoundingClientRect();
+          const bounds = menu.getBoundingClientRect();
+          return link.height > 0 && link.top >= bounds.top && link.bottom <= bounds.bottom;
+        };
         if (innerWidth <= 1000) {
-          navigationWorks = navigationWorks && !menu.open;
-          menu.querySelector(":scope > summary").click();
-          navigationWorks = navigationWorks && menu.open && document.documentElement.scrollWidth <= innerWidth;
-          menu.querySelector(":scope > summary").click();
-        } else navigationWorks = navigationWorks && menu.open;
+          navigationWorks = navigationWorks && courseToggle.offsetHeight > 0 && !menu.offsetHeight;
+          courseToggle.click();
+          navigationWorks = navigationWorks && courseToggle.getAttribute("aria-expanded") === "true" &&
+            currentVisible() && document.documentElement.scrollWidth <= innerWidth;
+          courseToggle.click();
+          navigationWorks = navigationWorks && courseToggle.getAttribute("aria-expanded") === "false" && !menu.offsetHeight;
+        } else navigationWorks = navigationWorks && !courseToggle.offsetHeight && currentVisible();
         let topicFilterWorks = true;
         const topicFilter = document.getElementById("topic-filter");
         if (topicFilter) {
@@ -258,6 +266,14 @@ async function main() {
         }));
         const portalImagesWork = decoded.every(Boolean) && (!location.pathname.endsWith("/portal-tour.html") ||
           (figures.length >= 5 && !!document.querySelector("#verify-portal .portal-illustration")));
+        const scenarios = document.querySelector("#network-scenarios table");
+        if (scenarios && innerWidth <= 760) {
+          const cells = [...scenarios.querySelectorAll("td")];
+          if (!cells.length || cells.some(cell => !cell.dataset.label ||
+              getComputedStyle(cell).display !== "block" || cell.getBoundingClientRect().right > innerWidth)) {
+            throw new Error("Network scenarios must show labelled cards on mobile");
+          }
+        }
         const tutorialMap = document.querySelector("#tutorial-map table");
         if (tutorialMap) {
           const rows = [...tutorialMap.tBodies[0].rows];
@@ -319,11 +335,8 @@ async function main() {
         const route = document.querySelector(".hero-actions a");
         const link = route || [...document.querySelectorAll('nav[aria-label="All chapters"] a')].find(
           item => new URL(item.href).pathname.endsWith("/" + destination));
-        if (!route) {
-          link.closest(".nav-group").open = true;
-          link.closest(".chapter-menu").open = true;
-        }
-        link.scrollIntoView({ block: "center" });
+        if (!route && !link.offsetHeight) document.getElementById("course-toggle").click();
+        link.scrollIntoView({ block: "center", behavior: "instant" });
         const box = link.getBoundingClientRect();
         return { url: link.href, version: document.documentElement.dataset.siteVersion,
           route: !!route, x: box.x + box.width / 2, y: box.y + box.height / 2 };
@@ -346,9 +359,9 @@ async function main() {
     if (target.result.value.route) {
       const architect = await send("Runtime.evaluate", {
         expression: `location.pathname.endsWith("/overview.html") &&
-          ["managed-boundary", "not-a-certification", "example-private-api", "first-lab-expectations"]
+          ["managed-boundary", "network-scenarios", "not-a-certification", "example-private-api", "first-lab-expectations"]
             .every(id => !!document.getElementById(id)) &&
-          !!document.querySelector('#managed-boundary a[href^="portal-tour.html"]')`,
+          !!document.querySelector('#managed-boundary a[href^="portal-tour.html"][href$="#first-workload"]')`,
         returnByValue: true,
       });
       evaluation.result.value.learningPathWorks = architect.result.value === true;

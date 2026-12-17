@@ -163,11 +163,10 @@ def page(chapter, chapters, built_at):
     home = slug == "index"
     key, group_label, _ = topic_group(slug)
     menu = ""
-    for group_key, label, slugs in TOPIC_GROUPS:
+    for _, label, slugs in TOPIC_GROUPS:
         links = "".join(f'<a href="{item}.html"' + (' aria-current="page"' if item == slug else "")
                         + f'>{escape(TOPIC_LABELS[item])}</a>' for item in slugs)
-        menu += (f'<details class="nav-group"{" open" if group_key == key else ""}>'
-                 f'<summary>{escape(label)} <span>{len(slugs)}</span></summary>{links}</details>')
+        menu += f'<div class="nav-group"><h2>{escape(label)}</h2>{links}</div>'
     toc = "".join(f'<a href="#{escape(item["id"])}">{escape(item["title"])}</a>' for item in chapter["sections"])
     body = "".join(f'<section id="{escape(item["id"])}"><h2>{escape(item["title"])}</h2>'
                    f'{item.get("visualHtml", "")}{item["html"]}</section>'
@@ -196,20 +195,11 @@ def page(chapter, chapters, built_at):
                    f'<span aria-hidden="true">/</span><a href="index.html?group={key}#browse-topics">{escape(group_label)}</a></nav>')
     hero_actions = ('<div class="hero-actions"><a href="overview.html">What is Azure Enclave? &rarr;</a>'
                     '<a href="portal-tour.html">Explore the Portal</a><a href="build-lab.html#offline">Open the lab</a></div>'
-                    '<p class="hero-links"><a href="#workshop">Choose a workshop</a>'
-                    ' <span aria-hidden="true">&middot;</span> <a href="#learning-route">Full learning path</a>'
-                    ' <span aria-hidden="true">&middot;</span> <a href="qualification.html#alz-comparison">Enclave vs landing zones</a>'
+                    '<p class="hero-links"><a href="#workshop">Choose your learning path</a>'
+                    ' <span aria-hidden="true">&middot;</span> <a href="overview.html#managed-boundary">Resources and networking</a>'
+                    ' <span aria-hidden="true">&middot;</span> <a href="portal-tour.html#first-workload">Create your first workload</a>'
+                    ' <span aria-hidden="true">&middot;</span> <a href="#learning-route">Full course</a>'
                     ' <span aria-hidden="true">&middot;</span> <a href="#browse-topics">Browse all topics</a></p>') if home else ""
-    hero_topology = ('''
-<div class="hero-topology" aria-label="One community, one enclave, and one empty workload association">
-  <p class="eyebrow">The lab at a glance</p>
-  <div class="hero-layer"><strong>Community</strong><span>Shared networking and governance</span>
-    <div class="hero-layer"><strong>Enclave</strong><span>Isolated, service-managed network</span>
-      <div class="hero-layer"><strong>Workload</strong><span>Links an empty application resource group</span></div>
-    </div>
-  </div>
-  <p class="hero-note">Learn the resource model without deploying an app.</p>
-</div>''') if home else ""
     outline = (f'<aside class="outline"><div class="outline-inner"><p class="eyebrow">On this page</p>'
                f'<nav class="toc" aria-label="On this page">{toc}</nav>'
                '<label class="progress-label" for="reading-progress">Reading progress</label>'
@@ -229,12 +219,14 @@ def page(chapter, chapters, built_at):
 <div class="search" role="search" aria-label="Course search"><label class="sr-only" for="site-search">Search all topics and lesson text</label>
 <div class="search-field"><input id="site-search" type="search" placeholder="Search topics and lesson text..." autocomplete="off" aria-controls="search-results" aria-expanded="false"><kbd aria-hidden="true">Ctrl K</kbd></div>
 <p id="search-status" class="sr-only" aria-live="polite"></p><div id="search-panel" hidden><p id="search-summary"></p><ul id="search-results"></ul><p class="search-hint">Local search only. Arrow keys to browse; Escape to close.</p></div></div>
-<nav aria-label="Primary navigation"><a href="index.html#learning-route">Learn</a><a href="portal-tour.html">Portal</a><a href="build-lab.html">Lab</a><a href="{REPO}">GitHub</a></nav>
+<nav aria-label="Primary navigation"><a href="index.html#workshop">Learn</a><a href="portal-tour.html">Portal</a><a href="build-lab.html">Lab</a><a href="{REPO}">GitHub</a></nav>
 <button id="theme-toggle" type="button" aria-label="Switch color theme" hidden>Theme</button></header>
-<div class="shell"><aside class="sidebar"><details class="chapter-menu" open><summary>Browse topics</summary><nav aria-label="All chapters">{menu}</nav></details></aside>
+<div class="shell"><aside class="sidebar"><div class="chapter-menu">
+<button type="button" id="course-toggle" aria-controls="course-links" aria-expanded="false" hidden>Course contents</button>
+<nav id="course-links" aria-label="All chapters">{menu}</nav></div></aside>
 <main id="main" class="{"home" if home else "lesson"}">{"" if home else breadcrumbs}
-<header class="chapter-header{" home-hero" if home else ""}"><div><div class="eyebrow">{"Architecture, Portal, and labs" if home else escape(group_label)}{"" if home else f'<span class="read-time"> &middot; {reading_minutes} min read</span>'}</div>
-<h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{plain}{hero_actions}</div>{hero_topology}</header>
+<header class="chapter-header"><div class="eyebrow">{"Architecture, Portal, and labs" if home else escape(group_label)}{"" if home else f'<span class="read-time"> &middot; {reading_minutes} min read</span>'}</div>
+<h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{plain}{hero_actions}</header>
 {'' if home else f'<details class="mobile-toc"><summary>In this topic &middot; {len(chapter["sections"])} sections</summary><nav class="toc" aria-label="Topic sections">{toc}</nav></details>'}
 <article class="lesson-content" aria-label="Lesson content">{body}</article>
 {learn}{catalog}{'' if home else f'<nav class="chapter-nav" aria-label="Chapter navigation">{"".join(neighbors)}</nav>'}</main>{outline}</div>

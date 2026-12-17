@@ -1,8 +1,20 @@
-const menu = document.querySelector(".chapter-menu");
-const desktop = window.matchMedia("(min-width: 1001px)");
-const updateMenu = () => { if (menu) menu.open = desktop.matches; };
-desktop.addEventListener("change", updateMenu);
-updateMenu();
+const courseToggle = document.getElementById("course-toggle");
+const courseLinks = document.getElementById("course-links");
+const showCurrentChapter = () => {
+  const current = courseLinks.querySelector('[aria-current="page"]');
+  if (current && courseLinks.clientHeight && (current.offsetTop < courseLinks.scrollTop ||
+      current.offsetTop + current.offsetHeight > courseLinks.scrollTop + courseLinks.clientHeight)) {
+    courseLinks.scrollTop = current.offsetTop - courseLinks.clientHeight / 2;
+  }
+};
+courseToggle.hidden = false;
+courseToggle.addEventListener("click", () => {
+  const expand = courseToggle.getAttribute("aria-expanded") !== "true";
+  courseToggle.setAttribute("aria-expanded", String(expand));
+  if (expand) showCurrentChapter();
+});
+window.matchMedia("(min-width: 1001px)").addEventListener("change", showCurrentChapter);
+showCurrentChapter();
 
 const themeButton = document.getElementById("theme-toggle");
 const updateThemeButton = () => {
@@ -166,7 +178,7 @@ if (topicFilter) {
   updateTopics();
 }
 
-document.querySelectorAll("#tutorial-map table, #exercise-map table, #research-evidence table").forEach((table) => {
+document.querySelectorAll("#network-scenarios table, #tutorial-map table, #exercise-map table, #research-evidence table").forEach((table) => {
   const headings = [...table.tHead.rows[0].cells].map((cell) => cell.textContent);
   for (const row of table.tBodies[0].rows) {
     for (const cell of row.cells) cell.dataset.label = headings[cell.cellIndex];
