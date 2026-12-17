@@ -1,0 +1,70 @@
+{
+  "slug": "migration-recovery",
+  "title": "Move data, migrate resources, and design recovery",
+  "description": "Copy data in through an approved path, move resources, plan the cutover and recovery, and check which geography your data stays in.",
+  "plain": "<p>Moving into an enclave is three different jobs: copying data, moving a resource, and rebuilding from saved settings. Each job has its own limits. Recovery is a plan you test, not a switch you turn on. You can also check which geography your data stays in.</p>",
+  "learn": [
+    {
+      "title": "Transfer data into an enclave - Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/move-data-inside-enclave",
+      "note": "Shows the community endpoint, enclave connection and copy steps."
+    },
+    {
+      "title": "Migrate Azure resources into Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/migrate-azure-resources-azure-enclave",
+      "note": "Lists the move checklist and the extra care for earlier preview deployments."
+    },
+    {
+      "title": "Disaster recovery planning",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/disaster-recovery-planning",
+      "note": "Explains recovery goals, regions, data protection and traffic routing."
+    },
+    {
+      "title": "Quota and region availability in Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability",
+      "note": "Gives the limits, the region query and the data residency boundary."
+    },
+    {
+      "title": "Azure Enclave FAQ",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq",
+      "note": "Answers whether you can move an enclave and where service data stays."
+    }
+  ],
+  "sections": [
+    {
+      "id": "work-in-order",
+      "title": "Work in this order",
+      "html": "<figure class=\"diagram\"><p class=\"diagram-title\">From first copy to tested recovery</p><ol class=\"diagram-flow\"><li><strong>Move or copy</strong><span>Use an approved path.</span></li><li class=\"is-warn\"><strong>Cut over</strong><span>Keep a way back.</span></li><li><strong>Set goals</strong><span>Limit time and data loss.</span></li><li><strong>Test</strong><span>Restore, redirect and fail back.</span></li></ol><figcaption>This order is this site's suggestion, not a Microsoft sequence. Each step ends with evidence.</figcaption></figure>"
+    },
+    {
+      "id": "data-ingestion",
+      "title": "Bring data in through an approved path",
+      "html": "<p>Copy data from an outside storage account through one approved path. A community is the shared space that holds enclaves.</p><ol><li>Classify the data. Approve the source, destination, participants and how long the data stays.</li><li>Create a community endpoint, which names a trusted outside destination, for the storage host (such as the Blob service endpoint). Use HTTPS and port 443.</li><li>Create an enclave connection that lets the receiving enclave use that endpoint.</li><li>From a VM or other enclave resource that can reach the source, copy with AzCopy, the Azure portal or Azure Storage Explorer. Check the tool, path and permissions first.</li><li>Check that the files arrived intact and only the right people can read them. Remove temporary access.</li></ol><div class=\"watch-out\"><strong>Watch out</strong><p>A transfer log shows that a copy ran. It does not prove the data is complete or correctly classified. FQDN endpoint rules are not supported for Basic communities.</p></div><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/move-data-inside-enclave\">Transfer data into an enclave</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/1-5-create-enclave-endpoint-connections\">Create enclave or community endpoint resources</a>.</p>"
+    },
+    {
+      "id": "resource-migration",
+      "title": "Move resources with an ARM move",
+      "html": "<p>Use an Azure Resource Manager (ARM) move to bring existing resources into a workload's resource group. A workload links resource groups to an enclave. Azure Enclave applies the workload's policies and guardrails to those groups. A group can join a workload only if it is empty, in the workload's subscription and not linked to another workload. So link an empty group first.</p><ul><li>Locked resources and groups cannot move. A move temporarily locks both groups and can interrupt service. It changes the resource ID, not the region, so update scripts, dashboards and templates.</li><li>Both subscriptions must be active and in the same Microsoft Entra tenant. The resource type must support moves.</li><li>You need <code>Microsoft.Resources/subscriptions/resourceGroups/moveResources/action</code> on the source group and <code>Microsoft.Resources/subscriptions/resourceGroups/write</code> on the destination group.</li><li>Also check provider registration, quota, role assignments and dependent resources, such as a VM and its disks.</li></ul><p>You cannot move the enclave itself, or some resources Azure Enclave creates for it, such as Azure Bastion, IP Groups and the user-assigned managed identity. For example, you could make a VM image, move the image and recreate the VM in a new enclave.</p><p>Earlier preview or predecessor deployments may differ, so list resources and dependencies first.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/migrate-azure-resources-azure-enclave\">Migrate Azure resources into Azure Enclave</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-workload\">What is a workload?</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq\">Azure Enclave FAQ</a>.</p>"
+    },
+    {
+      "id": "cutover-plan",
+      "title": "Plan the cutover and the way back",
+      "html": "<p>A moved VM does not prove the application works inside the enclave. Before cutover, list its NICs, disks, keys, identities, private endpoints, DNS, diagnostics, roles, backups and allowlists. A rebuild can change principal IDs, addresses and egress IPs, so rebind roles, key permissions, DNS and allowlists from fresh discovery. Never replay a raw GET response as a template; it holds runtime-only fields.</p><ul><li>Record what you keep and what you recreate.</li><li>Set a write freeze, a final sync and who may reopen writes.</li><li>Say what a rollback recovers after new writes.</li><li>Keep backups apart from moved or deleted resources.</li></ul><p>Afterwards, check private names, reads and writes, identity, telemetry, jobs and expected denials. See <a href=\"lifecycle-cost.html#safe-lifecycle\">safe lifecycle controls</a>.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/migrate-azure-resources-azure-enclave\">Migrate Azure resources into Azure Enclave</a>. The freeze and rollback steps are this site's suggestions.</p>"
+    },
+    {
+      "id": "recovery-objectives",
+      "title": "Design recovery around workload goals",
+      "html": "<p>For each critical workload, set two goals. The <strong>recovery time objective (RTO)</strong> is how long a restore may take. The <strong>recovery point objective (RPO)</strong> is how much data you can lose. Name the owners, and write down failover and failback. A second region alone is not a recovery plan.</p><div class=\"table-wrap\"><table><thead><tr><th>Concern</th><th>Prove</th></tr></thead><tbody><tr><td>Data</td><td>Restore or replication meets the RPO.</td></tr><tr><td>Identity and keys</td><td>Recovery access works, and keys and secrets are available.</td></tr><tr><td>Network and DNS</td><td>Private paths, resolvers and allowlists work in the recovery region.</td></tr><tr><td>Traffic routing</td><td>The service fits your public or private endpoints.</td></tr><tr><td>Operations</td><td>Someone can declare a disaster and approve failback.</td></tr></tbody></table></div><p>If a workload needs regional redundancy, plan a primary and a secondary region, and confirm each service supports both. Compare per-service data protection, Azure Site Recovery and Storage redundancy. Application Gateway (HTTP routing) and Traffic Manager (DNS routing) are options to evaluate, not one combined failover setup.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/disaster-recovery-planning\">Disaster recovery planning</a>. The table is this site's checklist.</p>"
+    },
+    {
+      "id": "region-and-geography",
+      "title": "Know your region and geography",
+      "html": "<p>Azure Enclave keeps its service data, which includes resource metadata and service audit and diagnostic logs, in the Azure geography of the region you choose. The boundary is the geography, not one region. Service-managed replication and recovery copies stay inside it.</p><p>Your own workloads follow the services you pick. Diagnostic destinations, backups, replication, exports and network connections can cross geographies, so check each destination, including recovery regions.</p><p>To list the regions that currently allow communities, run this in Azure CLI (the <a href=\"quick-reference.html#region-check\">quick reference</a> repeats it):</p><pre><code>az provider show --namespace Microsoft.Mission --query \"resourceTypes[?resourceType=='communities'].locations\"</code></pre><div class=\"verify-it\"><strong>Verify it</strong><ol><li>Run the command and confirm your main and recovery regions are listed.</li><li>List every log, backup and export destination. Confirm each is in an allowed geography.</li></ol></div><p>A community's region cannot change after you create it. This is not a sovereignty certification.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability\">Quota and region availability in Azure Enclave</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq\">Azure Enclave FAQ</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/1-1-create-community\">Tutorial 1-1</a>.</p>"
+    },
+    {
+      "id": "residency-and-recovery-tests",
+      "title": "Test recovery before you rely on it",
+      "html": "<p>Run a real recovery test, not only a review. Restore data, redirect traffic, check authorization and logs, and fail back. Record the time and data currency you reached, the gaps and the retest date.</p><div class=\"watch-out\"><strong>Watch out</strong><p>Recovery under pressure can add public access or too many emergency privileges. Test that it does not.</p></div><details><summary>Knowledge check: does a template recover an application?</summary><p>No. A reviewed template only starts the configuration. Data, keys, identities, outside dependencies and recovery steps need their own protection and tests.</p></details><p>A passed test does not guarantee uninterrupted service in a regional failure. Finish with the <a href=\"production-readiness.html\">readiness gates</a>.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/disaster-recovery-planning\">Disaster recovery planning</a>.</p>"
+    }
+  ]
+}

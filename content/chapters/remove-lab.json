@@ -1,0 +1,65 @@
+{
+  "slug": "remove-lab",
+  "title": "Tear down safely and verify the result",
+  "description": "Removal is permanent. Save a capture, review the exact scope, delete in the planned order, then check resources and the bill separately.",
+  "plain": "<p>Removing the lab deletes Azure resources, and logs and key material can be lost permanently. Save a private capture first. Check exactly what will be deleted. Then let the script delete in the order Azure Enclave allows, and treat resources and billing as two separate checks.</p>",
+  "learn": [
+    {
+      "title": "Understand creation and deletion logic",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/create-and-delete-logic",
+      "note": "Which resources must go first and what makes a delete fail."
+    },
+    {
+      "title": "Azure Enclave resource groups",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-resource-groups",
+      "note": "Which groups Azure Enclave manages and when it deletes them."
+    },
+    {
+      "title": "Managed resources in Azure Enclave community and enclave resource groups",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/managed-resources-community-enclave",
+      "note": "What sits inside the managed groups that you must not edit."
+    },
+    {
+      "title": "Azure Enclave FAQ",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq#billing",
+      "note": "How enclave billing works, including partial hours."
+    }
+  ],
+  "sections": [
+    {
+      "id": "contract",
+      "title": "The irreversible operation",
+      "html": "<p>This operation deletes the Azure Enclave resources listed in the capture. Logs and key material that Azure manages can be lost permanently. A configuration capture is <strong>not</strong> a backup of data, secrets, keys, logs or blobs, so back up anything you need before you approve.</p><p>The tool only touches its own marked lab and the exact resource IDs in the capture. It never directly deletes hosted resource groups, firewalls, Bastion hosts, gateways, brokers, locks, deny assignments or workload contents. Empty control resource groups stay in place. Azure Enclave, not this tool, deletes a linked workload resource group when its workload is deleted or the group is detached, and that group must be empty first. It stops on unexpected resources, an applicable lock, an active deployment, an account mismatch or a workload group that is not empty.</p><p>Use one controller and freeze other changes. The exclusive local lock stops a second copy on the same checkout, but not a controller on another computer. This public project has no unattended watchdog, so the terminal or host must stay available. Otherwise, check the current state, then deliberately resume with the same capture.</p>"
+    },
+    {
+      "id": "delete-rules",
+      "title": "What blocks a delete",
+      "html": "<p>Remove child resources before their parent. A locked resource group makes deletes fail, even for resources that look unchanged.</p><div class=\"table-wrap\"><table><thead><tr><th>Resource</th><th>Cannot be deleted while</th></tr></thead><tbody><tr><td>Community</td><td>It still holds enclaves or transit hubs.</td></tr><tr><td>Enclave</td><td>It still holds workloads, enclave endpoints or workload resource groups that are not empty.</td></tr><tr><td>Workload</td><td>Its workload resource groups are not empty, or its workload resource group is locked.</td></tr><tr><td>Enclave endpoint or community endpoint</td><td>Active enclave connections still use it.</td></tr><tr><td>Transit hub</td><td>Community endpoints are still associated with it.</td></tr></tbody></table></div><p>Deleting an enclave also deletes the enclave connections or community endpoints between the community and the enclave, along with firewall rules.</p><div class=\"table-wrap\"><table><thead><tr><th>Resource group</th><th>What happens at removal</th></tr></thead><tbody><tr><td>Community or enclave managed group (the name contains <code>HostedResources</code>)</td><td>Azure Enclave deletes it when the community or enclave is deleted. Never delete it by hand.</td></tr><tr><td>Workload resource group</td><td>It must be empty. Azure Enclave deletes it when the workload is deleted or the group is detached.</td></tr><tr><td>Primary deployment group (the lab calls these control groups)</td><td>It holds the community or enclave resource itself. Microsoft documents no removal rule for it. This lab's tool leaves empty ones in place.</td></tr></tbody></table></div><div class=\"watch-out\"><strong>Watch out</strong><p>Never delete a managed group, a lock or a deny assignment to unblock a delete. Managed-group changes need maintenance mode and can break the service. If a deny assignment blocks a change that maintenance mode does not cover, work with Azure support.</p></div><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-and-delete-logic\">Understand creation and deletion logic</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-resource-groups\">Azure Enclave resource groups</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/shared-responsibility-model\">Shared responsibility model</a>.</p>"
+    },
+    {
+      "id": "capture",
+      "title": "1. Capture and preserve a private recovery point",
+      "html": "<p>Do this after deployments reach a final state and workload groups are empty:</p><pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Capture</code></pre><p>Keep the capture directory and the manifest SHA256 that it prints. The capture lists the root Azure Enclave resources plus workloads, enclave endpoints, community endpoints, and transit and dedicated hubs. A generic resource list can miss the children. It also saves the current inventory and group details, the baseline protected resources, the exact scope, the parameters and the serial compiled template.</p><p>Copy the whole capture to approved private storage and check its hashes before you remove anything. Never add it to GitHub. Captures live under the ignored <code>.lab\\captures</code> folder, and saved inputs are never overwritten. Later execution receipts and verification reports are separate files that can change.</p><p>If the community is already gone, use an existing capture to check what is left. Do not try to capture a lab that no longer exists.</p>"
+    },
+    {
+      "id": "preview",
+      "title": "2. Review exact scope before accepting permanent loss",
+      "html": "<p>Preview first. Nothing is deleted:</p><pre><code>$capture = '&lt;printed-private-capture-directory&gt;'\n$hash = '&lt;reviewed-manifest-sha256&gt;'\n.\\scripts\\Invoke-EnclaveLab.ps1 -Action Remove `\n  -CapturePath $capture -ConfirmManifestSha256 $hash -WhatIf</code></pre><p>The tool checks the manifest hash you confirmed and every required input hash. You review the named tenant and subscription, the ownership markers, the empty-group evidence, the captured child resources, the planned deletion order and the protected baseline. A capture is not permission to delete, and a ShouldProcess preview is not a successful deletion.</p>"
+    },
+    {
+      "id": "execute",
+      "title": "3. Remove through supported owner operations",
+      "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Remove `\n  -CapturePath $capture -ConfirmManifestSha256 $hash `\n  -AcknowledgeDataLoss</code></pre><figure class=\"diagram\"><p class=\"diagram-title\">Removal order</p><ol class=\"layer-stack\"><li><strong>1. Connections</strong><span>Removed first.</span></li><li><strong>2. Enclave endpoints</strong><span>Free once connections go.</span></li><li><strong>3. Empty workload associations</strong><span>Contents rechecked first.</span></li><li><strong>4. Enclaves</strong><span>Need no workloads or endpoints.</span></li><li><strong>5. Remaining community endpoints</strong><span>Free once connections go.</span></li><li><strong>6. Transit hubs</strong><span>Need no community endpoints.</span></li><li><strong>7. Dedicated hubs</strong><span>Go after transit hubs. This is the lab's own order.</span></li><li><strong>8. Community</strong><span>Needs no enclaves or transit hubs.</span></li></ol><figcaption>The tool follows this order. Microsoft documents the rules for steps 1-6 and 8. Step 7 is this lab's own choice.</figcaption></figure><p>Enclaves that can go on their own do not wait on unrelated community endpoints.</p><p>The tool sends each captured DELETE once, then only watches. Receipts record the attempt and the verified result. If Azure accepts an operation, the tool waits for it instead of sending it again. A read or sign-in error stops the run. This public version does not claim the private lab's watchdog or its retry cover for temporary read errors.</p><div class=\"watch-out\"><strong>Watch out</strong><p>Cloud cleanup can take many minutes for each parent. A falling count of logical connections does not mean the same number of billable services are gone. If the output goes quiet, do not start the same command in another terminal.</p></div>"
+    },
+    {
+      "id": "recover",
+      "title": "4. Resume observation, not blind mutation",
+      "html": "<div class=\"table-wrap\"><table><thead><tr><th>Evidence</th><th>Response</th></tr></thead><tbody><tr><td>The exact resource ID is gone and a complete inventory agrees.</td><td>Add a verified-absence record and keep earlier receipts. Do not send DELETE again.</td></tr><tr><td>A captured resource is still Deleting.</td><td>Resume read-only watching under the same capture and lock.</td></tr><tr><td>An earlier attempt exists, but deletion is not confirmed now.</td><td>Stop and review. The script refuses to try a second time on its own.</td></tr><tr><td>The provider reports a final Failed state.</td><td>Keep the private Activity Log error and correlation ID, then review or escalate. There is no automatic retry or journal-clearing switch.</td></tr><tr><td>A list or query failed, paging looks wrong, ownership changed or the package was edited.</td><td>The evidence is not enough. Stop, and do not record a completion you cannot show.</td></tr></tbody></table></div><p>After a local restart, first confirm that no other controller is running. Read the latest receipts and the current Azure state, then run the same Remove action with the same capture. Process IDs can be reused, so check the start time too when you run your own monitor. A file that says running is not a heartbeat.</p>"
+    },
+    {
+      "id": "verify",
+      "title": "5. Verify expensive resources, diagnostics and the bill separately",
+      "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Verify `\n  -CapturePath $capture -ConfirmManifestSha256 $hash</code></pre><p>The tool requires that no resources remain in the captured groups or in groups an owner currently links, and that every baseline resource that existed before is still there. The verifier also follows the target, storage and analytics workspace references of externally hosted Network Watcher flow logs. A failure to read evidence is not proof of absence. Finding a leftover is not permission to delete a managed resource directly.</p><div class=\"verify-it\"><strong>Verify it</strong><ol><li>Read the private, timestamped verification report. It should show no remaining resources in the captured groups.</li><li>Check the real number of firewalls, Bastion hosts and VPN gateways.</li><li>Look for retained or soft-deleted services, and for groups that remain.</li><li>Check Cost Management usage for later periods, because billing can lag.</li><li>Confirm that <code>billingVerified</code> is false in the report. Absence in ARM is not a zero-bill guarantee.</li></ol></div><p>Charges already incurred remain, and unrelated services remain. Microsoft bills each enclave hourly, and an enclave deployed for part of an hour is charged for the full hour. Close the task only after the agreed checks are complete and every remaining cost or resource has an owner. Do not rebuild automatically as a repair for a successful removal. See <a href=\"field-notes.html#lite-cleanup\">the dated cleanup check</a>.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq#billing\">Azure Enclave FAQ</a>.</p>"
+    }
+  ]
+}

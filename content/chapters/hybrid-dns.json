@@ -1,0 +1,65 @@
+{
+  "slug": "hybrid-dns",
+  "title": "Design DNS as a dependency and security boundary",
+  "description": "Compare the DNS options in an enclave, set up private endpoint name resolution and forwarding, limit DNS egress, and test the real lookup path.",
+  "plain": "<p>Almost every connection starts with a name lookup. If DNS fails, the app fails even when the network path is open. A new enclave uses Azure's DNS by default. Change that only when your own resolvers must answer, and then test from the workload.</p>",
+  "learn": [
+    {
+      "title": "Understanding Domain Name Service in Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/understand-domain-name-service",
+      "note": "See the default DNS behavior and the conditional forwarding pattern."
+    },
+    {
+      "title": "Create a Domain Name Service Forwarder - Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/create-domain-name-service-forwarder",
+      "note": "Follow the Windows forwarder steps and the validation commands."
+    },
+    {
+      "title": "Deploy private DNS zones from the service catalog into a workload - Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/deploy-private-dns-zones-service-catalog",
+      "note": "See which zones the template creates and what to check afterward."
+    },
+    {
+      "title": "Azure Enclave best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/best-practices",
+      "note": "Read the DNS exfiltration guidance and the deny-by-default pattern."
+    },
+    {
+      "title": "Create an enclave in the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/create-enclave-portal",
+      "note": "See where to set and update custom DNS servers."
+    }
+  ],
+  "sections": [
+    {
+      "id": "dns-options",
+      "title": "Compare the DNS options",
+      "html": "<p>Start with the default and add the others only when you need them.</p><div class=\"table-wrap\"><table><thead><tr><th>Option</th><th>What it does</th><th>When to use it</th><th>What to check</th></tr></thead><tbody><tr><td>Default enclave DNS</td><td>Azure-provided DNS answers, as in any Azure virtual network.</td><td>Workloads need only Azure names and zones linked to the enclave network.</td><td>Answers depend on the asking network and its zone links.</td></tr><tr><td>Private DNS zones</td><td>A zone maps a service name to the private IP address of its private endpoint.</td><td>A service uses a private endpoint.</td><td>The zone exists, its link names the enclave network, and the name returns a private IP.</td></tr><tr><td>DNS forwarder</td><td>A DNS server VM in the enclave forwards your own domain to your domain controllers and private-link zones to Azure DNS (<code>168.63.129.16</code>).</td><td>Your DNS server does not forward private endpoint queries to Azure DNS.</td><td>The enclave points at the forwarder, not the domain controllers. Port 53 is open.</td></tr><tr><td>DNS egress control</td><td>A deny-by-default policy blocks every domain you have not allowed.</td><td>You want to reduce DNS data exfiltration.</td><td>The allow list covers what apps need. A blocked test domain fails and is logged.</td></tr></tbody></table></div>"
+    },
+    {
+      "id": "dns-defaults",
+      "title": "Use current defaults, not inherited assumptions",
+      "html": "<p>New enclaves use Azure-provided DNS. For custom DNS, enter up to 20 unique IPv4 addresses in priority order on each enclave, at creation or later on its <strong>Configuration</strong> page. No maintenance mode is needed. Restart existing VMs that need the new settings.</p><p>With custom DNS, plan how the enclave resolves private endpoints for Azure Storage, Key Vault and Log Analytics. The servers must resolve every name your workloads need.</p><p>After any DNS change, test from the affected workload. A record that resolves elsewhere does not prove this workload can resolve it.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-enclave-portal\">Create an enclave in the Azure portal</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-domain-name-service-forwarder\">Create a Domain Name Service Forwarder</a>.</p>"
+    },
+    {
+      "id": "private-endpoint-resolution",
+      "title": "Align service names with private access",
+      "html": "<p>Apps keep the service's normal hostname, and the DNS chain leads to the private endpoint. Check it in order:</p><ol><li>Use the exact app hostname and follow its CNAME chain to the private record.</li><li>Confirm that the zone is linked to the resolver's network.</li><li>Check the conditional rules for each private-link zone in use.</li><li>Confirm the private IP address, then test the port, TLS and authorization.</li></ol><p>A public answer can bypass the design, or fail because public access is off. A private answer grants no route and no permission.</p><h3>Private DNS Zones template</h3><p>The service catalog template creates private DNS zones for Storage, Key Vault, Azure SQL and Container Registry, plus any extra names you list. It links them to the enclave network. It needs General <a href=\"governance.html#maintenance-modes\">maintenance mode</a> and a maintenance mode principal, and the page calls it a demo. Check each zone and link afterward.</p><p>The <a href=\"https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability\">quota page</a> lists 1,000 private DNS zones per subscription. Five zones per enclave would allow up to 200 enclaves, but workload zones count too, so treat that as an assumption.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/deploy-private-dns-zones-service-catalog\">Deploy private DNS zones from the service catalog into a workload</a> and <a href=\"https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns\">Azure Private Endpoint private DNS zone values</a>.</p>"
+    },
+    {
+      "id": "custom-forwarding",
+      "title": "Qualify custom forwarding",
+      "html": "<p>Use a forwarder when your DNS server cannot resolve enclave private endpoints. The documented pattern puts a resolver VM in each enclave and points that enclave's custom DNS at it.</p><figure class=\"diagram\"><p class=\"diagram-title\">One lookup through an enclave forwarder</p><ol class=\"diagram-flow\"><li><strong>Client</strong><span>A VM or pod in the enclave asks for a name.</span></li><li><strong>Forwarder VM</strong><span>Custom DNS points here. It matches the name to a rule.</span></li><li><strong>Next hop</strong><span>Private-link zones go to Azure DNS. Your own domain goes to your domain controllers.</span></li><li><strong>Answer</strong><span>A private IP address, or a record from your domain, returns to the client.</span></li></ol><figcaption>The enclave points at the forwarder, never directly at the domain controllers.</figcaption></figure><h3>Set up a Windows forwarder</h3><ul><li>Create a Windows Server VM with a static private IP address and no public IP address.</li><li>Add the DNS Server role, and add your domain controllers as forwarders.</li><li>On the enclave's Configuration page, set custom DNS to the forwarder's IP address.</li><li>For each private-link zone in use, run <code>Add-DnsServerConditionalForwarderZone</code> with master server <code>168.63.129.16</code>.</li><li>Allow TCP and UDP port 53 from workloads to the forwarder and from the forwarder to the domain controllers. The controllers or their upstream servers must also resolve Azure service names.</li></ul><div class=\"watch-out\"><strong>Watch out</strong><p>Queries for a private endpoint must come from a network linked to its private DNS zone, so place the forwarder in a linked network. The Enclave example forwards the <code>privatelink</code> zone, such as <code>privatelink.azurewebsites.net</code>, to <code>168.63.129.16</code>. For on-premises DNS, the Private Link page says to forward the recommended public zone name, such as <code>database.windows.net</code> and not <code>privatelink.database.windows.net</code>, to the forwarder in Azure. Test the app's real hostname to see which one your design needs.</p></div><p>This is a pattern, not a rule that every design needs a domain controller. A forwarding loop, a missing zone link or the wrong network context makes correct records look missing. Resolver VMs are your workloads, so patch, monitor and recover them.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/understand-domain-name-service\">Understanding Domain Name Service in Azure Enclave</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-domain-name-service-forwarder\">Create a Domain Name Service Forwarder</a> and <a href=\"https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-dns-integration\">Private endpoint DNS integration</a>.</p>"
+    },
+    {
+      "id": "dns-egress-control",
+      "title": "Reduce DNS exfiltration risk",
+      "html": "<p>A compromised workload can leak data in query names sent to an attacker's domain, even when app egress is restricted.</p><p>Azure DNS Security Policy, which the Azure DNS docs call DNS resolver policy, can deny by default. The Enclave example blocks the root domain <code>.</code> at priority 65000 and allows your domain lists at priorities 500 to 1000. Azure DNS accepts priorities from 100 to 65000. A lower number is evaluated first, virtual network links apply the policy, and blocked queries are logged. Check the service's current availability first. Windows Server 2016 or later with DNS Policy is an alternative where the Azure policy can't be used.</p><ul><li>Inventory the app, identity, update, certificate and telemetry domains first.</li><li>Pilot the policy and review blocked queries on a schedule.</li><li>Local advice: a broad parent wildcard can allow too much, DNS filtering is not content inspection, and unapproved resolvers or encrypted DNS over web egress can bypass the policy.</li></ul><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/best-practices\">Azure Enclave best practices</a> and <a href=\"https://learn.microsoft.com/en-us/azure/dns/dns-security-policy\">Overview of DNS resolver policy</a>.</p>"
+    },
+    {
+      "id": "dns-validation",
+      "title": "Make acceptance evidence explicit",
+      "html": "<div class=\"verify-it\"><strong>Verify it</strong><ol><li>Run <code>ipconfig /all</code> on an enclave VM. The DNS server list must show the forwarder's IP address.</li><li>Run <code>nslookup</code> for a real private name with the forwarder's IP address, then without it. Both must return the expected record, but neither shows whether a domain controller or a cache answered.</li><li>Repeat from every allowed network, in both naming directions, and check for forwarding loops.</li><li>Test UDP and TCP, including large answers.</li><li>Confirm that a needed public domain works and a blocked test domain fails and is logged.</li><li>Take the resolver down and record what happens.</li></ol></div><h3>When a lookup fails</h3><ul><li>Zones not linked to the right networks: confirm the private DNS zone links.</li><li>Forwarding rules missing the enclave or landing zone zones: review the resolver inbound and outbound endpoint rules.</li><li>Firewall rules blocking DNS: confirm that UDP and TCP port 53 are allowed.</li></ul><details><summary>Knowledge check: TCP DNS works. Is resolution qualified?</summary><p>No. Clients may use UDP, the app may query another name, and a cache can hide a broken forwarder. Test the real path and the intended answer.</p></details><p>Continue with <a href=\"operations.html#troubleshooting-flow\">path-based troubleshooting</a>.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-domain-name-service-forwarder\">Create a Domain Name Service Forwarder</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/connect-enclave-existing-landing-zone-transit-hub\">Connect Azure Enclave to an existing Azure landing zone</a>.</p>"
+    }
+  ]
+}

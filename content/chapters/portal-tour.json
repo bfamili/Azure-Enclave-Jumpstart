@@ -1,0 +1,72 @@
+{
+  "slug": "portal-tour",
+  "title": "Read the Azure Enclave Portal",
+  "description": "Recognize the Community and Enclave resource views, find workloads and connections, and learn what their status fields do and don't prove.",
+  "plain": "<p>This tour shows how Azure Enclave looks in the Azure portal. Each screen answers one question: who owns this resource, what can you change here, and what proves it works? A green status shows that a resource was provisioned. It does not show that traffic can flow.</p>",
+  "learn": [
+    {
+      "title": "Create a community",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/1-1-create-community",
+      "note": "Walk through the community screens shown in this tour."
+    },
+    {
+      "title": "Create an enclave endpoint and connection",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/1-5-create-enclave-endpoint-connections",
+      "note": "See why a deployed connection can still show Disconnected."
+    },
+    {
+      "title": "Monitor your enclaves",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/1-6-monitor-your-enclaves",
+      "note": "Find where monitoring and flow-log settings live."
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-to-read",
+      "title": "Look for ownership, then for evidence",
+      "html": "<p>Follow this tour with the public Microsoft Learn examples below or with read access to an approved lab. The screenshots are documentation examples, not the topology of the Jumpstart lab; labels and options can change. Select any screenshot to open it at full size.</p><p>In each view, ask: <strong>What does this resource own, what can I change through it, and what would prove it works?</strong> If the names are new, skim the <a href=\"overview.html#managed-boundary\">three-layer model</a> first.</p>"
+    },
+    {
+      "id": "community",
+      "title": "Community overview: the shared platform",
+      "html": "<p><strong>Find:</strong> open <strong>Azure Enclave &gt; Communities</strong>, then a Community's <strong>Overview</strong>. Locate the address spaces, maintenance mode, provisioning state, and <strong>Resources</strong> entry. The <strong>Resource group</strong> at the top contains the Community resource; <strong>Resources</strong> points to the service-managed infrastructure.</p><figure class=\"portal-shot\"><a href=\"portal/community-overview.png\"><img src=\"portal/community-overview.png\" width=\"1849\" height=\"1010\" loading=\"lazy\" alt=\"Community overview with shared address spaces, maintenance mode, Resources and the Enclaves menu.\"></a><figcaption>Microsoft, <a href=\"https://github.com/MicrosoftDocs/azure-docs/blob/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave/media/tutorial-step-one-community-overview-page.png\">Azure Docs screenshot</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>). Cropped with sample subscription and hosted group values omitted.</figcaption></figure><p><strong>Read it:</strong> a succeeded Community establishes provisioning state, not service reachability. Continue with the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/1-1-create-community\">Microsoft Learn Community tutorial</a> or the <a href=\"object-model.html#portal-community-overview\">annotated view</a>.</p>"
+    },
+    {
+      "id": "address-space",
+      "title": "Address space: plan before allocating",
+      "html": "<p><strong>Find:</strong> the Community creation <strong>Basics</strong> tab shows the address pool. For an existing Community, inspect <strong>Settings &gt; Configuration</strong> without applying changes.</p><figure class=\"portal-shot\"><a href=\"portal/community-address-space.png\"><img src=\"portal/community-address-space.png\" width=\"1104\" height=\"355\" loading=\"lazy\" alt=\"Community address space input and warning about overlaps and the reserved 192.168.0.0/16 range.\"></a><figcaption>Microsoft, <a href=\"https://github.com/MicrosoftDocs/azure-docs/blob/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave/media/create-community-tab-1-basics.png\">Azure Docs screenshot</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>). Cropped to the address space settings.</figcaption></figure><p><strong>Read it:</strong> reserve nonoverlapping IPv4 space in your IP plan. The example is not a prescription. Confirm valid prefixes for your service version and exclude the reserved management range; then <a href=\"network-design.html#portal-community-addresses\">work through address allocation</a>.</p>"
+    },
+    {
+      "id": "hubs",
+      "title": "Hubs and membership answer different questions",
+      "html": "<p><strong>Find:</strong> the Community's <strong>Dedicated hubs</strong> view describes capacity. Look at <strong>Designation</strong> for existing entries: an object in that list can be <strong>Pooled</strong>, not <strong>Reserved</strong>. <strong>Transit hubs</strong> are for supported external private connectivity instead.</p><figure class=\"portal-shot\"><a href=\"portal/community-dedicated-hubs.png\"><img src=\"portal/community-dedicated-hubs.png\" width=\"1426\" height=\"573\" loading=\"lazy\" alt=\"Community creation Dedicated hubs tab showing the Region and Designation columns.\"></a><figcaption>Microsoft, <a href=\"https://github.com/MicrosoftDocs/azure-docs/blob/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave/media/create-community-tab-3-dedicated-hub.png\">Azure Docs screenshot</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>).</figcaption></figure><p><strong>Read it:</strong> an empty creation tab is not a reason to provision reserved capacity. Open <strong>Manage &gt; Enclaves</strong> for membership, and read the <a href=\"architecture.html#portal-hub-capacity\">illustrated capacity example</a> for pooled versus reserved.</p>"
+    },
+    {
+      "id": "members",
+      "title": "Enclaves list: membership isn't reachability",
+      "html": "<p>Follow a member to its own <strong>Overview</strong>. To answer whether it can reach another project, inspect its endpoint and connection declarations and test the actual path.</p>",
+      "visual": "object-model#portal-enclave-membership"
+    },
+    {
+      "id": "enclave",
+      "title": "Enclave overview: the managed project network",
+      "html": "<p><strong>Find:</strong> in <strong>Overview</strong>, compare the <strong>Community</strong>, <strong>Virtual Network</strong> and <strong>Resources</strong> entries. In the menu, <strong>Subnets</strong>, <strong>Workloads</strong> and <strong>Workload resources</strong> show different layers of the boundary.</p><figure class=\"portal-shot\"><a href=\"portal/enclave-overview.png\"><img src=\"portal/enclave-overview.png\" width=\"2037\" height=\"781\" loading=\"lazy\" alt=\"Enclave overview with its Community association, virtual network, status and workload menu entries.\"></a><figcaption>Microsoft, <a href=\"https://github.com/MicrosoftDocs/azure-docs/blob/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave/media/tutorial-step-two-webapp-enclave-overview-page.png\">Azure Docs screenshot</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>). Cropped with sample subscription and hosted group values omitted.</figcaption></figure><p><strong>Read it:</strong> use supported Enclave controls for service-owned networking. Inspect workload associations separately for the groups where your application resources belong.</p><h3>Network setup and Bastion</h3><p>The creation <strong>Network</strong> tab configures network size, subnet communication, subnets and DNS. Use the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-enclave-portal\">current create-Enclave quickstart</a> for options including Bastion; this image shows only part of the Network form.</p><figure class=\"portal-shot portal-shot-narrow\"><a href=\"portal/enclave-network.png\"><img src=\"portal/enclave-network.png\" width=\"735\" height=\"1123\" loading=\"lazy\" alt=\"Enclave Network setup with network size, the default subnet-to-subnet communication choice, subnet configuration and DNS settings.\"></a><figcaption>Microsoft, <a href=\"https://github.com/MicrosoftDocs/azure-docs/blob/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave/media/create-enclave-tab-2-network.png\">Azure Docs screenshot</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>). Cropped for readability.</figcaption></figure><p>The earlier live lab's existing-resource Settings form didn't display the same options. For lite, inspect the returned <code>bastionEnabled</code> property and actual inventory, not just a form or desired parameter. See the <a href=\"build-lab.html#portal-settings-caveats\">settings lesson</a>.</p>"
+    },
+    {
+      "id": "workload",
+      "title": "Workload: link a group, don't assume an app",
+      "html": "<p><strong>Find:</strong> the <strong>Create workload</strong> form selects the Enclave and one or more resource groups. An existing group must be empty, in the same subscription as the workload, and not already associated with another workload.</p><figure class=\"portal-shot\"><a href=\"portal/workload-groups.png\"><img src=\"portal/workload-groups.png\" width=\"1478\" height=\"1093\" loading=\"lazy\" alt=\"Create workload Basics tab with Enclave, Workload name and Resource groups fields.\"></a><figcaption>Microsoft, <a href=\"https://github.com/MicrosoftDocs/azure-docs/blob/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave/media/create-workload-tab-1-basics.png\">Azure Docs screenshot</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>).</figcaption></figure><p><strong>Read it:</strong> one view shows associations, the other shows actual Azure resources. They can diverge: an empty group may be linked correctly and still contain no app. See the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-workload-portal\">workload quickstart</a>.</p>"
+    },
+    {
+      "id": "connections",
+      "title": "Endpoints and connections: separate configuration from traffic",
+      "html": "<p><strong>Find:</strong> open an endpoint to see the allowed destination, protocol and port. In the <strong>Enclave connections</strong> list, inspect the declared source, endpoint, connection status and deployment state.</p><figure class=\"portal-shot\"><a href=\"portal/connection-status.png\"><img src=\"portal/connection-status.png\" width=\"1539\" height=\"328\" loading=\"lazy\" alt=\"Enclave connections row showing connection status Disconnected beside deployment state Succeeded.\"></a><figcaption>Microsoft, <a href=\"https://github.com/MicrosoftDocs/azure-docs/blob/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave/media/tutorial-step-five-fabrikam-connection-deployed-disconnected.png\">Azure Docs screenshot</a> (<a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>). Cropped to the connection row and its status columns.</figcaption></figure><p><strong>Read it:</strong> a resource can be deployed yet disconnected. Even a connected status does not establish DNS, return routing, TLS, or app authorization. Use the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/1-5-create-enclave-endpoint-connections\">Microsoft Learn endpoint and connection tutorial</a>, then <a href=\"overview.html#example-private-api\">write a test for the approved and denied paths</a>.</p>"
+    },
+    {
+      "id": "verify-portal",
+      "title": "Monitoring: confirm data reached its destination",
+      "html": "<p>Check the actual flow log and its linked destination, then generate a known test flow and find fresh evidence. Compare this with the <a href=\"field-notes.html#portal-state-comparison\">one-Enclave trial's green parent and failed diagnostics</a>. A normal form and a successful Activity Log event didn't establish working monitoring.</p><p><a href=\"learning-lab.html#exercise-3\">Try the evidence exercise &rarr;</a></p>",
+      "visual": "operations#portal-flow-log-settings"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "slug": "learning-lab",
+  "title": "Hands-on learning without another deployment",
+  "description": "Work through seven reasoning exercises and a capstone with revealable answers, using only this site, the public source and local mocked tests.",
+  "plain": "<p>These exercises train you to reason about Azure Enclave without deploying anything. You read, trace and run local tests. For every answer, say what you observed, what you assumed, what needs approval and which test would prove it. Nothing here creates an Azure resource.</p>",
+  "learn": [
+    {
+      "title": "Learn about Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-learn",
+      "note": "Start here for the official learning path and its tutorials."
+    },
+    {
+      "title": "Tutorial 1-3: Create workloads in an enclave on Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/1-3-create-workloads-inside-enclave",
+      "note": "See how a workload links resource groups, and why delete needs them empty."
+    },
+    {
+      "title": "Tutorial 1-5: Create enclave or community endpoint resources in Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/1-5-create-enclave-endpoint-connections",
+      "note": "Compare your network contract with the official steps, including approvals."
+    },
+    {
+      "title": "Tutorial 1-6: Monitor your enclaves in Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/1-6-monitor-your-enclaves",
+      "note": "Find where network and workload logs are kept."
+    },
+    {
+      "title": "Azure Enclave frequently asked questions",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq",
+      "note": "Read how Azure Enclave differs from confidential compute enclaves."
+    }
+  ],
+  "sections": [
+    {
+      "id": "objectives",
+      "title": "Use reasoning before resources",
+      "html": "<p>Every exercise works from this website, the public source and local mocked tests. You create no Azure resource. For each answer, keep four things apart:</p><ul><li><strong>Observed fact:</strong> what you saw on a screen, in a file or in a test result.</li><li><strong>Assumption:</strong> something you expect but haven't checked.</li><li><strong>Approval:</strong> a decision someone else must make before you act.</li><li><strong>Test:</strong> the check that would show the claim is true.</li></ul><div class=\"watch-out\"><strong>Watch out</strong><p>A green Portal status shows that Azure provisioned a resource. It doesn't show that traffic flows, logs arrive or an application works.</p></div>"
+    },
+    {
+      "id": "exercise-map",
+      "title": "Map each exercise to its evidence and reading",
+      "html": "<p>The official tutorials create these kinds of objects in a real subscription. Use the <a href=\"tutorial-path.html#tutorial-map\">tutorial map</a> only when you have an approved place to deploy.</p><div class=\"table-wrap\"><table><thead><tr><th>Exercise</th><th>What you do</th><th>Evidence you collect</th><th>Related reading</th></tr></thead><tbody><tr><td><a href=\"#exercise-1\">1. Smallest boundary</a></td><td>Choose a workload, an enclave or another technology for three needs.</td><td>A choice and a reason for each need.</td><td><a href=\"portal-tour.html#workload\">Portal tour: workload</a>; <a href=\"tutorial-path.html#tutorial-map\">tutorials 1-2 and 1-3</a>.</td></tr><tr><td><a href=\"#exercise-2\">2. Network contract</a></td><td>Trace two one-way paths from source to authorization.</td><td>A contract table; an allowed and a denied test.</td><td><a href=\"portal-tour.html#connections\">Portal tour: connections</a>; <a href=\"tutorial-path.html#tutorial-map\">tutorial 1-5</a>.</td></tr><tr><td><a href=\"#exercise-3\">3. Green and red</a></td><td>Judge a succeeded deployment that fails a strict check.</td><td>A status that claims only what you observed.</td><td><a href=\"portal-tour.html#verify-portal\">Portal tour: verify</a>; <a href=\"field-notes.html#portal-state-comparison\">field notes: state comparison</a>.</td></tr><tr><td><a href=\"#exercise-4\">4. Safety code</a></td><td>Run the local tests and find each guard.</td><td>Test output and where each guard lives.</td><td><a href=\"build-lab.html#code-map\">Build lab: code map</a>.</td></tr><tr><td><a href=\"#exercise-5\">5. Timeout</a></td><td>Choose a response to four observations.</td><td>A decision and the state behind each.</td><td><a href=\"lifecycle-cost.html#safe-lifecycle\">Lifecycle: safe lifecycle</a>.</td></tr><tr><td><a href=\"#exercise-6\">6. Cost handoff</a></td><td>Write a cleanup status from two timed observations.</td><td>Timestamps, resource families, and separate removal and billing flags.</td><td><a href=\"lifecycle-cost.html#two-layer-baseline\">Lifecycle: cost layers</a>.</td></tr><tr><td><a href=\"#exercise-7\">7. Single-enclave trial</a></td><td>Write an honest status for a partial live trial.</td><td>Counts, states and gaps kept apart, plus next safe actions.</td><td><a href=\"field-notes.html#lite-experiment\">Field notes: lite experiment</a>; <a href=\"tutorial-path.html#tutorial-map\">tutorial 1-6</a>.</td></tr><tr><td><a href=\"#capstone\">Capstone</a></td><td>Plan your next learning session.</td><td>A one-page plan with acceptance evidence.</td><td><a href=\"build-lab.html#tracks\">Build lab: tracks</a>.</td></tr></tbody></table></div><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-learn\">Learn about Azure Enclave</a>.</p>"
+    },
+    {
+      "id": "exercise-1",
+      "title": "1. Select the smallest justified boundary",
+      "html": "<p>Team A wants its own ownership and tags for an app, inside the same trust boundary. Team B needs network isolation from that app. Team C needs data protected while it is in use, even from the host. For each team, choose a workload, an enclave or a different technology.</p><details><summary>Answer check</summary><p>Team A fits a workload, which groups an app's resource groups inside an enclave. Team B may justify another enclave, after a design review. Team C needs hardware-backed confidential computing, a different technology that Azure Enclave doesn't replace, though you can use it inside a workload (see the <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq\">FAQ</a>). Weigh compliance, jurisdiction and tenant isolation separately.</p></details>"
+    },
+    {
+      "id": "exercise-2",
+      "title": "2. Trace the full network contract",
+      "html": "<p>Design two one-way paths: a frontend that calls an API, and the API that calls an approved external service. For each path, name the source, endpoint, connection, protocol and port, source range, destination, DNS answer, route, listener, TLS setting and application authorization. Say what is denied, and how you would test both an allowed and a denied request.</p><details><summary>Answer check</summary><p>An enclave endpoint names an internal destination, and a community endpoint names an external one. A connection links the approved source to an endpoint. None of them creates the listener or proves DNS, TLS or identity. The reverse path is a separate contract. A new connection can also stay in a disconnected state while an <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-approvals\">approval</a> (Preview) is pending. Test a real transaction and an unapproved request, not only the Azure resource state or an open port.</p></details>"
+    },
+    {
+      "id": "exercise-3",
+      "title": "3. Explain a green deployment and a red verifier",
+      "html": "<p>The foundation shows Succeeded. A strict reference check expects eight workloads but finds nine workload associations. No application VM exists. Decide what you can claim and what needs review.</p><details><summary>Answer check</summary><p>Claim only that Azure Resource Manager (ARM) reported success at that time. Review who owns the extra association and which baseline was approved. Don't weaken the checker, or delete an unexplained association, to turn it green. Nothing proves the application is ready. If teardown is later approved, don't rebuild the lab to satisfy its old check.</p></details>"
+    },
+    {
+      "id": "exercise-4",
+      "title": "4. Read the safety code and run its mocks",
+      "html": "<p>Run the local tests, then read the guards they check.</p><pre><code>python -m unittest discover -s tests\npwsh -NoProfile -File .\\tests\\Test-LabSafety.ps1</code></pre><p>Find these guards in the code: the exact account check, the group-marker check, the empty-workload refusal, the capture hash check, the deletion order, the pagination guard and the prior-attempt guard. Then explain why a group whose name only starts like a captured group must not match.</p><div class=\"verify-it\"><strong>Verify it</strong><ol><li>Run both commands from the repository root.</li><li>Confirm that both finish without a failure and without needing an Azure sign-in.</li></ol></div><details><summary>Answer check</summary><p>The tests never call Azure. A match needs the exact ID, or a child path after a slash, so a group with an extra suffix is out of scope. Failed or partial evidence must stop the run. A passing mock proves the tested local behavior, not every service failure mode or a live teardown.</p></details>"
+    },
+    {
+      "id": "exercise-5",
+      "title": "5. Decide what a timeout means",
+      "html": "<p>After a timeout, compare four observations. For each one, decide whether to wait, reconcile, escalate or repeat the change.</p><ol><li>The exact ID returns ResourceNotFound, and a complete, successful inventory agrees.</li><li>The target still shows Deleting.</li><li>The target ends in Failed, and the provider gives diagnostics.</li><li>The list call fails and returns no rows.</li></ol><details><summary>Answer check</summary><ol><li>Two sources agree that the resource is gone. Write a verified receipt, keep earlier failures on record, and send no new delete.</li><li>Keep observing.</li><li>Review the diagnostics and escalate.</li><li>A failed list proves nothing. Get a complete result before you decide.</li></ol><p>None of these justifies an endless retry loop, or deleting managed child networking by hand.</p></details>"
+    },
+    {
+      "id": "exercise-6",
+      "title": "6. Produce a defensible cost/cleanup handoff",
+      "html": "<p>At one recorded cutoff, no logical connections remained, but one firewall, one Bastion and one VPN gateway still existed. Later, the Bastion and the VPN gateway were gone, but the firewall remained. Write a status with timestamps, resource families, evidence of the current operation and any interruptions. Add separate flags for final removal and billing.</p><details><summary>Answer check</summary><p>Keep the two observations apart, and don't merge them into an invented moment. A lower connection count isn't a saving on billable resources. A saved \"running\" phase isn't a live process check. Before you close, require fresh checks for leftover and protected resources, and wait for later usage costs. Charges already incurred, and unrelated subscription services, are separate.</p></details>"
+    },
+    {
+      "id": "exercise-7",
+      "title": "7. Interpret the single-enclave experiment",
+      "html": "<p>A create-only preview declares five resources. A partial capture then shows 24 ARM resource objects. The community and the enclave say Succeeded, a flow log says Failed, and no workload exists. A regional hub appears after the ARM deployment is cancelled. The operator declines broader monitoring access. Write an honest status, and choose the next safe actions.</p><details><summary>Answer check</summary><p>Explain why 5 and 24 differ: a preview counts what a template declares, and a capture counts the resource objects it observed. Report the missing workload and the failed diagnostics. Don't call the final Bastion-off profile live-verified. Cancelling the ARM deployment didn't delete the lab or stop all provider work. Stop new deployments, review a complete fresh capture, and keep the ownership, empty-workload and hash checks. Use only the supported teardown through the parent Microsoft.Mission resources. Verify externally linked logs, the protected baseline and the exact temporary grant separately. Billing stays unverified even after the resources disappear from ARM.</p></details>"
+    },
+    {
+      "id": "capstone",
+      "title": "Capstone: design the next affordable learning session",
+      "html": "<p>Write a one-page plan that covers:</p><ul><li>The learning objective.</li><li>Your <a href=\"build-lab.html#tracks\">track</a>: offline, lite, light or full.</li><li>The cost owner and the <a href=\"lifecycle-cost.html#funded-run-window\">funded end time</a>.</li><li>The approvals and prerequisites.</li><li>Rollback and data backup.</li><li>A supervised cleanup slot.</li><li>The acceptance evidence.</li></ul><p>Prefer offline unless you need real control-plane behavior. For lite, explain why leaving out sample connectivity isn't evidence of lower managed-service cost or of working application traffic.</p><details><summary>Completion criteria</summary><ul><li>The plan separates platform duties from application duties.</li><li>If traffic is in scope, it has a complete flow, DNS and identity contract.</li><li>It keeps exact ownership and avoids service-managed shortcuts.</li><li>It treats a capture as configuration only.</li><li>It budgets for asynchronous cleanup, and claims no spending cap or guaranteed cost.</li></ul><p>A real application pilot still needs its own scope and approval.</p></details>"
+    }
+  ]
+}

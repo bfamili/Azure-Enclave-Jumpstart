@@ -44,11 +44,22 @@ python .\scripts\build_site.py --check --render
 
 ## Browse the learning guide
 
-The homepage has a six-step learning path and a filterable library of **24
-topics**. Use **Monitor & troubleshoot** for log delivery, subscription
-prerequisites and ongoing maintenance. The [study guide and glossary](https://bfamili.github.io/Azure-Enclave-Jumpstart/content-map.html)
-help you review decisions and look up unfamiliar terms. Existing chapter URLs
-and section anchors remain.
+The homepage has an eight-card learning path and a filterable library of **26
+topics** in five groups: *Start here*, *Design & connect*, *Secure & operate*,
+*Labs & field lessons* and *Reference*. Every lesson opens with a short **In
+plain English** summary and ends with links to the official Microsoft Learn pages
+it draws on. Existing chapter URLs and section anchors remain.
+
+| You want to | Go to |
+|---|---|
+| Learn what Enclave is and is not | [What is Azure Enclave?](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html) and [Enclave vs landing zones](https://bfamili.github.io/Azure-Enclave-Jumpstart/qualification.html#alz-comparison) |
+| See the Portal before deploying anything | [Portal walkthrough](https://bfamili.github.io/Azure-Enclave-Jumpstart/portal-tour.html) |
+| Follow Microsoft's tutorials in order | [Official tutorial path](https://bfamili.github.io/Azure-Enclave-Jumpstart/tutorial-path.html), mapped to this course's lessons, Portal views and lab exercises |
+| Look up a role, a naming limit or a reference template | [Quick reference](https://bfamili.github.io/Azure-Enclave-Jumpstart/quick-reference.html) |
+| Pick a service template or a guardrail | [Service catalog](https://bfamili.github.io/Azure-Enclave-Jumpstart/service-catalog.html) and [Governance](https://bfamili.github.io/Azure-Enclave-Jumpstart/governance.html) |
+| Fix log delivery or a denied subnet join | [Monitor & troubleshoot](https://bfamili.github.io/Azure-Enclave-Jumpstart/operations.html) |
+| Review terms and which official pages the course covers | [Study guide & glossary](https://bfamili.github.io/Azure-Enclave-Jumpstart/content-map.html) |
+
 All chapters use the same current layout. Internal chapter, content and search
 links carry a build version so navigation does not reuse an older cached page
 layout; query filters and section destinations are preserved.
@@ -169,6 +180,17 @@ provider failure, lost submission result or conflicting evidence requires review
 not blind mutation retry. One local checkout lock is **not** a cross-machine lock.
 The controller is foreground/local: it does not survive terminal exit, logoff or
 reboot as an unattended cleanup service.
+
+## Edit the course content
+
+Each chapter is one file, `content\chapters\<slug>.json`: a title, a one-line
+description, a `plain` opener, two to five `learn` references (full
+`https://learn.microsoft.com/en-us/...` links) and the `sections`. Section ids are
+public anchors, so never rename or delete one. Run
+`python .\scripts\build_site.py --check` after editing; it rejects broken links
+and anchors, malformed references, mixed page layouts and private-data patterns.
+Check every Enclave fact against the linked Microsoft Learn page and keep
+Microsoft's documented behavior separate from this repository's lab adaptations.
 
 ## Source, validation and honest limitations
 

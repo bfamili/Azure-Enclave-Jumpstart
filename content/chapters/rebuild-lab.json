@@ -1,0 +1,55 @@
+{
+  "slug": "rebuild-lab",
+  "title": "Rebuild deliberately from captured configuration",
+  "description": "Every rebuild is a new cost decision. Use the saved capture, run fresh provider and capacity checks, and review a create-only plan before you approve.",
+  "plain": "<p>A rebuild creates new Azure resources from the configuration you saved. It does not restore data, and it starts recurring charges again. Decide on the cost first, run the preview, and read the whole plan before you approve anything.</p>",
+  "learn": [
+    {
+      "title": "Quota and region availability in Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability",
+      "note": "Default limits, supported regions and how to ask for more."
+    },
+    {
+      "title": "Understand creation and deletion logic",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/create-and-delete-logic",
+      "note": "Why a failed parent blocks the resources under it."
+    },
+    {
+      "title": "Azure Enclave pricing",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-pricing",
+      "note": "What you pay for: enclaves, managed resources and workloads."
+    },
+    {
+      "title": "Azure Enclave FAQ",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq#billing",
+      "note": "Partial-hour billing and the region check."
+    },
+    {
+      "title": "Get started with Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/onboard",
+      "note": "Provider registration and permissions to confirm before a first deployment."
+    }
+  ],
+  "sections": [
+    {
+      "id": "limits",
+      "title": "Configuration recovery is not data recovery",
+      "html": "<p>The private capture keeps the exact serial compiled template, the parameters, the starting baseline, the current inventory and the Azure Enclave (Mission) associations. It does not keep application data, logs, blob contents, secrets or key material. It does not promise the same assigned IPs, managed identities, role bindings or generated hosted names.</p><p>Workload additions or runtime changes made outside the original source are saved as evidence only, so review each one. A source pin and hash show what you saved. They do not prove that a future Azure create will succeed.</p>"
+    },
+    {
+      "id": "steps",
+      "title": "The rebuild in five steps",
+      "html": "<div class=\"table-wrap\"><table><thead><tr><th>Step</th><th>What you do</th><th>What you check</th></tr></thead><tbody><tr><td>1. Confirm cleanup</td><td>Run Verify after the removal.</td><td>No leftovers, no active deployment and an intact baseline.</td></tr><tr><td>2. Preview</td><td>Run PreviewRebuild with the capture and its reviewed hash.</td><td>Providers and features, regional support, <a href=\"lifecycle-cost.html#quota-ledger\">quotas</a>, permissions, address overlap, soft-delete and name conflicts, and service changes.</td></tr><tr><td>3. Approve</td><td>Accept the recurring cost and the demo limits.</td><td>The template comes from the verified capture.</td></tr><tr><td>4. Rebuild</td><td>Run Rebuild and watch the root and its children.</td><td>Every resource reaches a final state.</td></tr><tr><td>5. Capture again</td><td>Take a new capture before the next teardown.</td><td>No old runtime identity is reused.</td></tr></tbody></table></div>"
+    },
+    {
+      "id": "preview",
+      "title": "Preview with the original capture",
+      "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action PreviewRebuild `\n  -CapturePath $capture -ConfirmManifestSha256 $hash</code></pre><p>The script first needs the residual and protected-resource check to pass and no deployment to be active. Existing owned empty control groups may remain. Read the entire populated create-only what-if, warnings included. A failed parent blocks its children, so you cannot create an enclave in a failed community.</p><p>This action can query Azure and write private local evidence, but it does not deploy. Do not edit the capture or use a new profile or name to hide an incomplete cleanup.</p><div class=\"verify-it\"><strong>Verify it</strong><ol><li>Run <code>az provider show --namespace Microsoft.Mission --query \"resourceTypes[?resourceType=='communities'].locations\"</code> and confirm that your region is listed.</li><li>Confirm that the what-if only creates resources.</li></ol></div><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-and-delete-logic\">Understand creation and deletion logic</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq\">Azure Enclave FAQ</a>.</p>"
+    },
+    {
+      "id": "execute",
+      "title": "Rebuild only with fresh cost and risk approval",
+      "html": "<pre><code>.\\scripts\\Invoke-EnclaveLab.ps1 -Action Rebuild `\n  -CapturePath $capture -ConfirmManifestSha256 $hash `\n  -AcceptRecurringCost -AcceptDemoLimitations</code></pre><p>ShouldProcess confirmation stays on. The template and parameters come from the verified capture, not from a working tree that may have changed. A newly accepted create restarts recurring charges. Then validate the topology and any change you approved.</p><div class=\"watch-out\"><strong>Watch out</strong><p>Do not reuse stale runtime identities. Do not call a request a successful restore because ARM accepted it. Do not move production data based on this learning workflow. An enclave that exists for part of an hour is charged for the full hour.</p></div><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq#billing\">Azure Enclave FAQ</a>.</p>"
+    }
+  ]
+}

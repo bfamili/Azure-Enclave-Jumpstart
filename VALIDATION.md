@@ -1,5 +1,44 @@
 # Validation record and limits
 
+## December 17, 2026: official-content refresh
+
+The course now has 26 chapters and 216 searchable sections, up from 24 and 150.
+Every lesson opens with an **In plain English** summary and closes with two to
+five links to the Microsoft Learn pages it draws on. Two chapters are new: an
+**Official tutorial path** that maps Microsoft's tutorials and quickstarts to the
+course, the Portal views and the lab exercises, and a **Quick reference** for
+roles, naming limits and reference templates. Content now lives in one file per
+chapter, `content\chapters\<slug>.json`, in place of the two earlier bundles.
+
+An AI-assisted, claim-by-claim review compared the text with the linked
+Microsoft Learn pages (roughly 1,600 claims) and corrected about 130 statements
+that were wrong, unsupported, overstated or ambiguous. Where Microsoft's own
+pages disagree, such as which maintenance modes allow a subnet join, the lesson
+states both versions. Product behavior stays separate from this repository's own
+lab rules, which are labelled as such.
+
+| Check | Observed result |
+|---|---|
+| Python tests / mocked safety checks | 19 tests / 27 checks passed; no Azure CLI calls or mutations. |
+| Site build and browser run | `build_site.py --check --render`: 26 pages, 1,927 local references and anchors resolved, 85 public files checked, 53 desktop/mobile cases passed. |
+| Earlier URLs and anchors | All 24 earlier chapter URLs and all 150 earlier section anchors still exist, compared against the previous commit. |
+| Microsoft Learn links | 123 links to 118 pages all answered HTTP 200, and every `#fragment` exists on its page. |
+| Official coverage | 99 of the 100 pages in the official Azure Enclave table of contents are cited in lesson text, up from 45. The hundredth is the documentation home page, which the Microsoft Learn and source chapter links. |
+| Reading level | 0 of 26 chapters at Flesch-Kincaid grade 13 or higher by a simple heuristic, down from 14 of 24. |
+| Figures and tables | 5 chapters without a figure (was 15); 2 without a table (was 8). |
+
+The link, coverage and reading-level measurements come from local authoring
+scripts that are not part of this repository, so they are a dated record rather
+than a CI gate. CI still runs the tests and the build above and has no Azure
+login.
+
+No Azure resources were deployed and no live testing was performed for this
+refresh. The checks show that the site builds, links resolve and the text was
+compared with Microsoft's pages on the date above. They do not show that
+Microsoft's documentation is unchanged since, and they are not a
+production-readiness, savings or live-deployment claim. Counts in the sections
+below describe the site when each was written.
+
 ## Architect guide and Portal walkthrough
 
 The course now has 24 chapters and 150 searchable sections. All 135 previous

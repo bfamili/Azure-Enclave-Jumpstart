@@ -1,0 +1,65 @@
+{
+  "slug": "hybrid-integration",
+  "title": "Connect private networks and existing landing zones",
+  "description": "Pick a transit hub type, build the private path in order, and connect Azure Enclave to an existing landing zone without breaking routes.",
+  "plain": "<p>A transit hub links a community, the shared space that holds enclaves, to a private network outside it. You build that link first, then say who may use it. A working link does not make every network behind it reachable.</p>",
+  "learn": [
+    {
+      "title": "What is a transit hub?",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/what-transit-hub",
+      "note": "See the three transit hub types and what the community firewall does."
+    },
+    {
+      "title": "Create a transit hub from the Azure portal",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/create-transit-hub-portal",
+      "note": "Follow the portal steps to create the hub."
+    },
+    {
+      "title": "Connect Azure Enclave to an existing Azure landing zone through transit hub peering",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/connect-enclave-existing-landing-zone-transit-hub",
+      "note": "Use the side-by-side pattern, the prerequisites and the routing checks."
+    },
+    {
+      "title": "Azure Enclave and Azure Local integration",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/azure-local-integration",
+      "note": "See what Azure Local can and cannot do with an enclave."
+    },
+    {
+      "title": "What are dedicated hubs?",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/what-dedicated-hub",
+      "note": "Learn how reserved hub capacity differs from a transit hub."
+    }
+  ],
+  "sections": [
+    {
+      "id": "transit-types",
+      "title": "Choose from far-side requirements",
+      "html": "<p>A transit hub creates a virtual hub in the community's Virtual WAN. It gives the community a secure path to a private network outside it. You choose one of three types.</p><div class=\"table-wrap\"><table><thead><tr><th>Type</th><th>What it is</th><th>Check first</th></tr></thead><tbody><tr><td>Gateway</td><td>A site-to-site VPN over the public internet.</td><td>Your device supports IKEv2 and BGP. You have its public IP address and your on-premises CIDRs.</td></tr><tr><td>ExpressRoute</td><td>A private, dedicated link through Microsoft's global network.</td><td>The circuit has <code>AzurePrivatePeering</code>. You know who owns routing and redundancy.</td></tr><tr><td>Peering</td><td>Direct virtual network peering to another Azure network, such as a landing zone hub.</td><td>You have rights on both sides. Address ranges do not overlap. You know the real hub model.</td></tr></tbody></table></div><p>The community's Azure Firewall policies filter all traffic in and out. VPN links use IPsec, and you can log connection activity.</p><p>A private path is not permission. ExpressRoute traffic is not encrypted by default. Use MACsec (ExpressRoute Direct only) or IPsec where your rules require encryption.</p><p>A connection can also use the transit hub as its source and an enclave endpoint in the same community as its destination. A transit hub alone opens no enclave.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-transit-hub\">What is a transit hub?</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-enclave-connection\">What is an enclave connection?</a> and <a href=\"https://learn.microsoft.com/en-us/azure/expressroute/expressroute-about-encryption\">About encryption for Azure ExpressRoute</a>.</p>"
+    },
+    {
+      "id": "private-network-sequence",
+      "title": "Build connectivity before authorization",
+      "html": "<p>Build the private path in this order. Each step needs the one before it.</p><figure class=\"diagram\"><p class=\"diagram-title\">Order of work for a private network link</p><ol class=\"diagram-flow\"><li><strong>1. Far side</strong><span>Prepare the VPN device or the ExpressRoute circuit. Plan addresses that do not overlap.</span></li><li><strong>2. Transit hub</strong><span>Create it on the community's Transit hubs tab as Gateway, ExpressRoute or Peering. For VPN or ExpressRoute, add the connection from the <a href=\"service-catalog.html#deployment-guides\">service catalog</a>.</span></li><li><strong>3. Community side</strong><span>Create a community endpoint with a <code>PrivateNetwork</code> rule. It needs a succeeded transit hub in the same community.</span></li><li><strong>4. Enclave side</strong><span>Each source enclave creates a connection to that endpoint, for only the ranges that need it.</span></li></ol><figcaption>After step 4, test the full path from each enclave.</figcaption></figure><p>Then validate the firewall, endpoint rules, routes, DNS and the application. Trace the return traffic through the intended inspection point, and account for address translation.</p><p>A learned route is not permission. Keep each contract narrow: an app that needs one private API does not need the datacenter on every port. Record its DNS, identity, certificate, telemetry and recovery dependencies too.</p><p>A <a href=\"architecture.html#pooled-reserved-hubs\">dedicated hub</a> does not replace a transit hub. Each of Microsoft's <a href=\"quick-reference.html#reference-templates\">reference templates</a> deploys one transit hub.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-transit-hub-portal\">Create a transit hub from the Azure portal</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/create-community-endpoint-portal\">Create a community endpoint in the Azure portal</a>.</p>"
+    },
+    {
+      "id": "azure-local",
+      "title": "Connect Azure Local through a transit hub",
+      "html": "<p>Azure Local runs at your site and Azure Enclave runs in Azure. The integration is a network connection between them. You cannot deploy an enclave, its managed community infrastructure or its workloads onto Azure Local.</p><ul><li>Connect the local network to the community through a transit hub, with a VPN gateway or an ExpressRoute gateway.</li><li>Then create the community endpoint and the enclave connection. Azure Firewall and the enclave's network security groups (NSGs) still decide what flows.</li><li>Azure Arc can manage supported Azure Local resources, and enclave policy allows their resource providers by default. Arc does not move workloads.</li><li>A disconnected local site cannot use the path to the enclave. Treat enclave access as unavailable until the VPN or ExpressRoute link returns.</li></ul><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-local-integration\">Azure Enclave and Azure Local integration</a>.</p>"
+    },
+    {
+      "id": "alz-integration-steps",
+      "title": "Connect to an existing landing zone in seven steps",
+      "html": "<p>An existing Azure landing zone (ALZ) keeps its management groups, policy and hub network. You add Azure Enclave beside it as an isolated boundary. The documented example adds a management group named Isolated next to Platform and Landing Zones, with the transit hub under it.</p><ol><li>Agree who owns what, and where the isolated subscriptions sit beside your existing hierarchy.</li><li>Create or find the transit hub. Confirm your rights on both sides.</li><li>Connect it to the ALZ hub. For ALZ hub-and-spoke, use the transit hub's remote virtual network peering option. For ALZ Virtual WAN, use a gateway or ExpressRoute connection.</li><li>Send enclave prefixes to the right next hop. Update the spoke routes, or the Virtual WAN hub connection and routing intent.</li><li>Create the enclave endpoint and connection, and make the return path symmetric.</li><li>Check effective routes, security rules, firewall logs and DNS. Test every affected spoke in both directions.</li><li>Define a community endpoint for the web services your enterprise uses, and connect the enclaves that need it.</li></ol><h3>Before you start</h3><ul><li>You can read and update the ALZ hub virtual network, and create or update transit connectivity.</li><li>Address spaces do not overlap, and the hub has no conflicting gateway or remote gateway setting.</li><li>You know which steps need approval or <a href=\"governance.html#maintenance-modes\">maintenance mode</a>. Approvals is a Preview feature.</li><li>You reviewed ALZ policy for resource types, locations, tags, private endpoints, delegation, routes, NSGs and encryption. Enclave deny assignments add to that policy.</li></ul><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/connect-enclave-existing-landing-zone-transit-hub\">Connect Azure Enclave to an existing Azure landing zone through transit hub peering</a>.</p>"
+    },
+    {
+      "id": "routing-domains",
+      "title": "Test each routing domain",
+      "html": "<div class=\"watch-out\"><strong>Watch out</strong><p>A connected transit hub says nothing about spoke routes. The transit connection, the ALZ hub routes and each spoke's routes are three routing domains, and you must test all three. Standard virtual network peering is non-transitive, and the peering option might use Virtual WAN hub connectivity underneath.</p></div><div class=\"table-wrap\"><table><thead><tr><th>Symptom</th><th>Check first</th></tr></thead><tbody><tr><td>Routes do not appear in a spoke.</td><td>The spoke route table and its subnet association. Virtual WAN association and propagation. A more specific route that wins. Peering treated as transitive.</td></tr><tr><td>Traffic is asymmetric.</td><td>Forward and return effective routes. A return path that bypasses the firewall. SNAT and DNAT. A competing on-premises route.</td></tr><tr><td>Address spaces overlap.</td><td>Fix the address plan, or stop propagating the conflicting route. Use NAT on the VPN gateway, or on your own router for ExpressRoute. Peering refuses overlaps.</td></tr><tr><td>Names do not resolve.</td><td>Private DNS zone links, forwarding rules for enclave and ALZ zones, and UDP and TCP port 53 on the firewall. See <a href=\"hybrid-dns.html\">hybrid DNS</a>.</td></tr></tbody></table></div><p>Inspect effective routes on one network interface in every affected spoke. Keep the forward and return evidence, and get joint sign-off from the ALZ and enclave owners.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/connect-enclave-existing-landing-zone-transit-hub\">Connect Azure Enclave to an existing Azure landing zone through transit hub peering</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/best-practices\">Azure Enclave best practices</a>.</p>"
+    },
+    {
+      "id": "hybrid-acceptance",
+      "title": "Keep an integration acceptance pack",
+      "html": "<p>Write down the far sides, transit types, IPv4 ranges, advertised prefixes, inspection points, translation, DNS directions, roles, policy exceptions, VPN device model, regions, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability\">quota</a> headroom and escalation contacts.</p><div class=\"verify-it\"><strong>Verify it</strong><ol><li>Run a positive test from every approved source and a negative test from a source that is not approved.</li><li>Test the DNS and identity dependencies, and confirm that the firewall sees the expected sources after translation.</li><li>Take a link or resolver down and watch the application. Tunnel redundancy alone does not prove that it survives.</li></ol></div><details><summary>Knowledge check: Transit is connected but a spoke times out. Do you open all ports?</summary><p>No. Check effective routes, propagation, the return path, translated addresses, DNS and the exact firewall denial. More ports cannot add a missing route or make peering transitive.</p></details><p>Continue with <a href=\"hybrid-dns.html\">hybrid DNS</a> and <a href=\"migration-recovery.html#recovery-objectives\">recovery objectives</a>.</p>"
+    }
+  ]
+}

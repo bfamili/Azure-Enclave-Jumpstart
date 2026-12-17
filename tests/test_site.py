@@ -150,18 +150,66 @@ class SiteTests(unittest.TestCase):
 
     def test_portal_walkthrough_rejects_a_reference_to_a_non_illustrated_section(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            content = root / "content"
-            content.mkdir()
-            (content / "lab-guide.json").write_text(json.dumps({"chapters": [
+            chapters = Path(directory) / "content" / "chapters"
+            chapters.mkdir(parents=True)
+            (chapters / "index.json").write_text(json.dumps(
                 {"slug": "index", "sections": [
                     {"id": "intro", "html": "<p>Lesson without a diagram.</p>"},
                     {"id": "tour", "html": "<p>Portal tour.</p>", "visual": "index#intro"},
-                ]},
-            ]}), encoding="utf-8")
-            (content / "chapters.json").write_text('{"chapters":[]}', encoding="utf-8")
+                ]}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Unknown Portal illustration: index#intro"):
-                module.load_chapters(root)
+                module.load_chapters(Path(directory))
+
+    def test_chapter_files_must_be_named_after_their_slug(self):
+        with tempfile.TemporaryDirectory() as directory:
+            chapters = Path(directory) / "content" / "chapters"
+            chapters.mkdir(parents=True)
+            (chapters / "renamed.json").write_text(json.dumps({"slug": "index", "sections": []}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "renamed.json must be named after its slug"):
+                module.load_chapters(Path(directory))
+
+    def test_learn_references_must_be_complete_microsoft_learn_links(self):
+        def attempt(reference):
+            with tempfile.TemporaryDirectory() as directory:
+                chapters = Path(directory) / "content" / "chapters"
+                chapters.mkdir(parents=True)
+                (chapters / "index.json").write_text(json.dumps(
+                    {"slug": "index", "sections": [], "learn": [reference]}), encoding="utf-8")
+                module.load_chapters(Path(directory))
+
+        valid = {"title": "Overview", "url": "https://learn.microsoft.com/en-us/azure/enclave/", "note": "Start here."}
+        for broken in (dict(valid, url="https://example.com/enclave"), dict(valid, url="http://learn.microsoft.com/x"),
+                       dict(valid, note=""), {"title": "Overview", "url": valid["url"]}):
+            with self.assertRaisesRegex(ValueError, "Invalid Microsoft Learn reference in index"):
+                attempt(broken)
+        with self.assertRaisesRegex(ValueError, "exactly one topic group"):
+            attempt(valid)
+
+    def test_plain_english_opener_and_learn_links_render_on_lesson_pages_but_not_search_or_home(self):
+        chapters = module.load_chapters()
+        extras = {"plain": "<p>Short summary for newcomers.</p>",
+                  "learn": [{"title": "What is Azure Enclave?", "note": "Official overview.",
+                             "url": "https://learn.microsoft.com/en-us/azure/enclave/what-azure-enclave"}]}
+        lesson = dict(next(chapter for chapter in chapters if chapter["slug"] == "overview"), **extras)
+        html = module.page(lesson, chapters, "test")
+        self.assertIn('<div class="plain-english"><strong>In plain English</strong><p>Short summary for newcomers.</p></div>', html)
+        self.assertIn('<h2>Go deeper on Microsoft Learn</h2>', html)
+        self.assertIn('href="https://learn.microsoft.com/en-us/azure/enclave/what-azure-enclave">What is Azure Enclave?</a>'
+                      '<span>Official overview.</span>', html)
+        self.assertLess(html.index('class="plain-english"'), html.index('<article class="lesson-content"'))
+        self.assertGreater(html.index('class="learn-more"'), html.index('</article>'))
+        self.assertFalse(any("Short summary" in entry["text"] for entry in module.build_search_index([lesson], "test")))
+        home = module.page(dict(chapters[0], **extras), chapters, "test")
+        self.assertNotIn('class="plain-english"', home)
+        self.assertNotIn('class="learn-more"', home)
+
+    def test_every_lesson_has_a_plain_english_opener_and_official_references(self):
+        for chapter in module.load_chapters():
+            if chapter["slug"] == "index":
+                continue
+            with self.subTest(chapter=chapter["slug"]):
+                self.assertTrue(chapter.get("plain", "").strip(), "missing plain-English opener")
+                self.assertGreaterEqual(len(chapter.get("learn", [])), 2, "needs at least two Microsoft Learn references")
 
 
 if __name__ == "__main__":

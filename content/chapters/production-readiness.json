@@ -1,0 +1,60 @@
+{
+  "slug": "production-readiness",
+  "title": "Turn a pilot into evidence-backed readiness",
+  "description": "Use four gates to turn a pilot into evidence: close the design, test allowed and blocked behavior, hand over operations and state the limits.",
+  "plain": "<p>A finished deployment is not proof of a working service. Readiness means someone else can check the evidence: what you built, what you tested, who runs it and what you did not prove. Use four gates, and stop where the evidence ends.</p>",
+  "learn": [
+    {
+      "title": "Azure Enclave best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/best-practices",
+      "note": "Lists design limits, such as IPv4 only, and says compliance is your responsibility."
+    },
+    {
+      "title": "Shared responsibility model for Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/shared-responsibility-model",
+      "note": "Splits what Azure Enclave manages from what you manage."
+    },
+    {
+      "title": "Defense in depth",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth",
+      "note": "Lists the layers to review and test, and warns that API fields do not prove log delivery."
+    },
+    {
+      "title": "Observability in Azure Enclave",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/observability",
+      "note": "Shows where logs can go, so you know what to test."
+    },
+    {
+      "title": "What are Approvals in Azure Enclave?",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/what-approvals",
+      "note": "States that Approvals is in Preview and not for production workloads."
+    }
+  ],
+  "sections": [
+    {
+      "id": "readiness-scope",
+      "title": "Define ready before testing",
+      "html": "<p>Four claims sound alike but differ: the infrastructure is deployed, the design matches the reference, the application works and the service is run well. Passing one does not prove the next.</p><figure class=\"diagram\"><p class=\"diagram-title\">Four readiness gates</p><ol class=\"diagram-flow\"><li><strong>Design exit criteria</strong><span>Close each design decision.</span></li><li><strong>Pilot tests</strong><span>Prove allowed and blocked behavior.</span></li><li><strong>Operational sign-off</strong><span>Name owners and hand over.</span></li><li class=\"is-warn\"><strong>Verification limits</strong><span>State what the evidence cannot show.</span></li></ol><figcaption>Each gate ends with evidence another person can check.</figcaption></figure><p>A successful deployment shows provisioning only. It does not show traffic, application health, complete telemetry, recovery or regulatory approval. A topology check should say what it covered and what it left out.</p><p>Each stage should leave records: a requirements matrix, a control mapping, an <a href=\"qualification.html#decision-record\">isolation decision record</a>, a design pack and pilot results. This is an engineering framework from this site, not a Microsoft certification process.</p><p>Record the cloud, region, API version, source version, observation times, exclusions and approving owners. Check again after a material change. An old green check is not permanent evidence.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth\">Defense in depth</a> says the controls that apply depend on the configuration, environment and API version.</p>"
+    },
+    {
+      "id": "design-exit-criteria",
+      "title": "Close the design gates",
+      "html": "<p>Close each area before the pilot. Keep the decision and its owner.</p><ul><li><strong>Isolation:</strong> what is separate, from whom, and why <a href=\"qualification.html\">landing zone</a> controls are or are not enough.</li><li><strong>Services:</strong> each critical dependency has a confirmed SKU, region, network path and lifecycle, or a stop condition.</li><li><strong>Network:</strong> an approved address plan, no unintended overlaps, room to grow, only the paths you need as <a href=\"network-design.html#flow-contract\">flow contracts</a>, and a <a href=\"lifecycle-cost.html#quota-ledger\">quota ledger</a>.</li><li><strong>Hybrid and DNS:</strong> the <a href=\"hybrid-integration.html\">transit choice</a>, symmetric routing per spoke, <a href=\"hybrid-dns.html\">private name resolution</a>, an approved resolver path and egress controls.</li><li><strong>Identity:</strong> scoped operator and data roles, offboarding, privileged activation and deployment identities.</li><li><strong>Governance:</strong> policy, owned exemptions, a production change process and maintenance mode closed.</li><li><strong>Operations:</strong> verified logs, alerts, support, recovery and a cost owner.</li></ul><p>Treat each Preview feature as its own gate. <a href=\"governance.html\">Approvals</a> is in Preview, and its Learn page says not to use it for production workloads while in preview (checked December 2026). Don't let a pilot workflow become a production dependency by accident.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-approvals\">What are Approvals in Azure Enclave?</a> The area list is this site's checklist.</p>"
+    },
+    {
+      "id": "pilot-test-matrix",
+      "title": "Test permitted and prohibited behavior",
+      "html": "<p>For each area, show one thing that works and one that must fail.</p><div class=\"table-wrap\"><table><thead><tr><th>Area</th><th>Show it works</th><th>Show it is blocked</th></tr></thead><tbody><tr><td>Application</td><td>A real transaction returns the right data.</td><td>Unauthorized reads and writes are denied.</td></tr><tr><td>Network</td><td>Approved flows use the intended path.</td><td>Unapproved sources, destinations and ports are denied.</td></tr><tr><td>DNS</td><td>A private name returns the intended IP address.</td><td>A disallowed query is blocked under an approved test policy.</td></tr><tr><td>Privilege</td><td>Time-bound administration works.</td><td>Expired or unauthorized actions fail.</td></tr><tr><td>Monitoring</td><td>Known activity arrives in the logs.</td><td>Missing telemetry is investigated.</td></tr><tr><td>Lifecycle</td><td>Scaling, upgrades and redeploys keep the controls.</td><td>Invalid dependencies fail safely.</td></tr><tr><td>Recovery</td><td>Measured objectives are met.</td><td>Loss of a dependency is detected and handled.</td></tr></tbody></table></div><p>Test in a bounded nonproduction setup with safe data and approved fault scenarios. Record inputs, times, expected and actual results, and gaps.</p><div class=\"watch-out\"><strong>Watch out</strong><p>Keep credentials, private payloads and tenant or subscription IDs out of public reports.</p></div><div class=\"verify-it\"><strong>Verify it</strong><ol><li>Pick one blocked path, such as an unapproved port. Try it from the real client and record the denial.</li><li>Run one known action, then find it in your log destination (<a href=\"operations.html#prove-log-delivery\">test that logs arrive</a>). A missing record is a gap, not a pass.</li></ol></div><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth\">Defense in depth</a>. The matrix is this site's checklist.</p>"
+    },
+    {
+      "id": "operational-signoff",
+      "title": "Hand off operations, not only diagrams",
+      "html": "<p>The hand-over pack holds the resource map, who owns what, supported changes, traffic flows, DNS, log destinations, the access model, the recovery plan and the support process. Azure Enclave manages the networks, monitoring infrastructure and guardrails it creates. You manage role assignments, configuration, workloads, linked workload resource groups and maintenance mode requests.</p><ol><li>Name the owners of the environment, connectivity, policy and exceptions.</li><li>Check role activation and approved emergency access.</li><li>Show <a href=\"governance.html#maintenance-modes\">maintenance mode</a> set back to Off, with temporary roles and egress removed.</li><li>Confirm logs, access and <a href=\"migration-recovery.html#region-and-geography\">residency boundaries</a>, and that someone can investigate.</li><li>Track quotas, subnet growth and subscription placement.</li><li>Assign cost reviews and funded windows. Removing a resource is not billing proof.</li><li>Record recovery results and retest dates.</li></ol><p>Each item needs an owner, an evidence location, an observation date and a decision on any unresolved risk. Without proof, a check is a task, not a pass.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/shared-responsibility-model\">Shared responsibility model</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth\">Defense in depth</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/best-practices\">Azure Enclave best practices</a>. The checklist is this site's.</p>"
+    },
+    {
+      "id": "verification-limits",
+      "title": "Sign off only on what the evidence proves",
+      "html": "<ul><li><strong>Compile and preview:</strong> shows what templates declare, not what the provider finally creates.</li><li><strong>Provision and inspect:</strong> compare real ownership, policy and child state with the approved design. A green parent is not an application test.</li><li><strong>Exercise the real path:</strong> show allowed and denied behavior from the real clients, confirm log delivery and alert response, and rehearse recovery with the people who will run it.</li><li><strong>Record scope and exceptions:</strong> list versions, features, regions, tested identities, failure modes, owners and retest triggers.</li></ul><p>The best practices page says you are wholly responsible for your own compliance, so get separate compliance authorization where it applies.</p><p>If evidence is missing, name the gap and how you will test it. The <a href=\"field-notes.html#lite-experiment\">single-Enclave lab</a> shows why: the parent resources reported Succeeded, but the flow log failed and the expected workload was never created.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/best-practices\">Azure Enclave best practices</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth\">Defense in depth</a>, which notes that API fields alone don't show diagnostics are enabled or delivered.</p>"
+    }
+  ]
+}

@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 REPO = "https://github.com/bfamili/Azure-Enclave-Jumpstart"
 PUBLIC_SITE = "https://bfamili.github.io/Azure-Enclave-Jumpstart/"
+LEARN_PREFIX = "https://learn.microsoft.com/"
 PORTAL_IMAGES = (
     "community-overview.png", "community-address-space.png", "community-dedicated-hubs.png",
     "enclave-overview.png", "enclave-network.png", "workload-groups.png", "connection-status.png",
@@ -30,9 +31,9 @@ TOPIC_GROUPS = (
                                    "connectivity", "hybrid-integration", "hybrid-dns")),
     ("operate", "Secure & operate", ("identity-access", "governance", "service-catalog",
                                     "operations", "migration-recovery", "production-readiness")),
-    ("practise", "Labs & field lessons", ("lifecycle-cost", "learning-lab", "build-lab",
+    ("practise", "Labs & field lessons", ("lifecycle-cost", "tutorial-path", "learning-lab", "build-lab",
                                      "remove-lab", "rebuild-lab", "field-notes")),
-    ("sources", "Reference", ("content-map", "references")),
+    ("sources", "Reference", ("content-map", "quick-reference", "references")),
 )
 TOPIC_LABELS = {
     "index": "Jumpstart home", "overview": "What is Azure Enclave?", "qualification": "Enclave vs landing zones",
@@ -46,6 +47,7 @@ TOPIC_LABELS = {
     "remove-lab": "Remove a lab", "rebuild-lab": "Rebuild a lab",
     "field-notes": "Field lessons", "learning-lab": "Offline exercises",
     "references": "Microsoft Learn & source code", "content-map": "Study guide & glossary",
+    "tutorial-path": "Official tutorial path", "quick-reference": "Quick reference",
 }
 THEME_SCRIPT = """<script>
   (() => {
@@ -86,15 +88,22 @@ def chapter_url(url, version):
 
 
 def load_chapters(root=ROOT):
-    chapters = []
-    for name in ("lab-guide.json", "chapters.json"):
-        chapters.extend(json.loads((root / "content" / name).read_text(encoding="utf-8"))["chapters"])
-    slugs = [chapter["slug"] for chapter in chapters]
-    if len(slugs) != len(set(slugs)) or "index" not in slugs:
+    by_slug = {}
+    for path in sorted((root / "content" / "chapters").glob("*.json")):
+        chapter = json.loads(path.read_text(encoding="utf-8"))
+        if chapter["slug"] != path.stem:
+            raise ValueError(f"Chapter file {path.name} must be named after its slug")
+        by_slug[chapter["slug"]] = chapter
+    chapters = list(by_slug.values())
+    if "index" not in by_slug:
         raise ValueError("Duplicate chapter or missing index")
     for chapter in chapters:
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", chapter["slug"]):
             raise ValueError("Invalid chapter slug")
+        for reference in chapter.get("learn", []):
+            if (set(reference) != {"title", "url", "note"} or not all(reference.values())
+                    or not reference["url"].startswith(LEARN_PREFIX)):
+                raise ValueError(f"Invalid Microsoft Learn reference in {chapter['slug']}")
         identifiers = [section["id"] for section in chapter["sections"]]
         if len(identifiers) != len(set(identifiers)) or any(not re.fullmatch(r"[a-z0-9-]+", key) for key in identifiers):
             raise ValueError(f"Invalid/duplicate section anchor in {chapter['slug']}")
@@ -170,6 +179,15 @@ def page(chapter, chapters, built_at):
             neighbors.append(f'<a class="{label.lower()}" href="{item["slug"]}.html"><span>{label} topic</span>'
                              f'<strong>{escape(TOPIC_LABELS[item["slug"]])}</strong></a>')
     catalog = topic_catalog(chapters) if home else ""
+    plain = (f'<div class="plain-english"><strong>In plain English</strong>{chapter["plain"]}</div>'
+             if chapter.get("plain") and not home else "")
+    learn = ""
+    if chapter.get("learn") and not home:
+        references = "".join(
+            f'<li><a href="{escape(item["url"], quote=True)}">{escape(item["title"])}</a>'
+            f'<span>{escape(item["note"])}</span></li>' for item in chapter["learn"])
+        learn = (f'<aside class="learn-more" aria-label="Microsoft Learn references">'
+                 f'<h2>Go deeper on Microsoft Learn</h2><ul>{references}</ul></aside>')
     breadcrumbs = (f'<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="index.html">Jumpstart</a>'
                    f'<span aria-hidden="true">/</span><a href="index.html?group={key}#browse-topics">{escape(group_label)}</a></nav>')
     hero_actions = ('<div class="hero-actions"><a href="overview.html">What is Azure Enclave? &rarr;</a>'
@@ -211,10 +229,10 @@ def page(chapter, chapters, built_at):
 <div class="shell"><aside class="sidebar"><details class="chapter-menu" open><summary>Browse topics</summary><nav aria-label="All chapters">{menu}</nav></details></aside>
 <main id="main" class="{"home" if home else "lesson"}">{"" if home else breadcrumbs}
 <header class="chapter-header{" home-hero" if home else ""}"><div><div class="eyebrow">{"Architecture, Portal, and labs" if home else escape(group_label)}{"" if home else f'<span class="read-time"> &middot; {reading_minutes} min read</span>'}</div>
-<h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{hero_actions}</div>{hero_topology}</header>
+<h1>{escape(chapter['title'])}</h1><p class="lead">{escape(chapter['description'])}</p>{plain}{hero_actions}</div>{hero_topology}</header>
 {'' if home else f'<details class="mobile-toc"><summary>In this topic &middot; {len(chapter["sections"])} sections</summary><nav class="toc" aria-label="Topic sections">{toc}</nav></details>'}
 <article class="lesson-content" aria-label="Lesson content">{body}</article>
-{catalog}{'' if home else f'<nav class="chapter-nav" aria-label="Chapter navigation">{"".join(neighbors)}</nav>'}</main>{outline}</div>
+{learn}{catalog}{'' if home else f'<nav class="chapter-nav" aria-label="Chapter navigation">{"".join(neighbors)}</nav>'}</main>{outline}</div>
 <footer><p>Azure Enclave Jumpstart &middot; Benyamin</p>
 <p><a href="references.html">Microsoft Learn &amp; source code</a> &middot; <a href="content-map.html#glossary">Glossary</a> &middot; <a href="{REPO}">GitHub</a> &middot; <a href="{REPO}/blob/main/LICENSE">MIT license</a></p></footer></body></html>"""
     return version_page_links(html, asset_version)

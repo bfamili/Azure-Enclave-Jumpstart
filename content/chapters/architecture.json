@@ -1,0 +1,75 @@
+{
+  "slug": "architecture",
+  "title": "Design communities, enclaves, and shared services",
+  "description": "See how communities, enclaves, workloads and hubs fit together, then choose a topology, a hub type and a region plan.",
+  "plain": "<p>A community is the shared space that holds enclaves. An enclave is a managed private network for related workloads. Before you build, decide how many enclaves you need, what they share, and which team runs each shared service.</p>",
+  "learn": [
+    {
+      "title": "What is Azure Enclave?",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/what-azure-enclave",
+      "note": "Lists the managed resources in a community and in an enclave."
+    },
+    {
+      "title": "Defense in Depth",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth",
+      "note": "Lists three areas to review: identity and governance, network controls, and monitoring."
+    },
+    {
+      "title": "Best practices",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/best-practices",
+      "note": "Says when to add an enclave and when to add a community."
+    },
+    {
+      "title": "What is a dedicated hub?",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/what-dedicated-hub",
+      "note": "Explains Pooled and Reserved hub capacity."
+    },
+    {
+      "title": "Connect Azure Enclave to an existing Azure landing zone",
+      "url": "https://learn.microsoft.com/en-us/azure/enclave/connect-enclave-existing-landing-zone-transit-hub",
+      "note": "Gives two ways to introduce Enclave to a landing zone and walks through the side-by-side way."
+    }
+  ],
+  "sections": [
+    {
+      "id": "architecture-objectives",
+      "title": "Draw ownership and trust before routes",
+      "html": "<p>By the end you can sketch the managed hub-and-spoke pattern, choose how to group workloads, and tell a transit hub from a dedicated hub.</p><p>A community is the shared space. Azure creates its Virtual WAN, Azure Firewall, firewall policy, policy-enforcement identity and monitoring. Each enclave adds a managed virtual network, one network security group (NSG) per subnet, and flow-log resources. A workload links the resource groups where your teams deploy. <a href=\"object-model.html#managed-resource-ownership\">Who creates what</a> lists each resource.</p><p>Draw identity, data ownership, admin scope and log access beside the network boxes. A team that can read every log or manage every key is not separated by the network alone. Shared services are also shared failure points.</p>"
+    },
+    {
+      "id": "how-pieces-fit",
+      "title": "See how the pieces fit",
+      "html": "<figure class=\"diagram\"><p class=\"diagram-title\">From an outside network to a workload</p><ol class=\"layer-stack\"><li><strong>Outside networks</strong><span>On-premises sites or an existing landing zone hub.</span></li><li><strong>Transit hub (optional)</strong><span>Joins the community to those networks by Gateway, ExpressRoute or Peering.</span></li><li><strong>Community hub and firewall</strong><span>A shared Virtual WAN hub with Azure Firewall, one per region.</span></li><li><strong>Enclave</strong><span>A managed virtual network with NSGs. Endpoints and connections open each path.</span></li><li><strong>Workload</strong><span>The resource groups where your teams deploy services.</span></li></ol><figcaption>One community holds many enclaves, and one enclave holds many workloads.</figcaption></figure><div class=\"watch-out\"><strong>Watch out</strong><p>The hub firewall inspects the paths you configure. Do not assume it inspects every flow inside a subnet, every platform call or every private endpoint the same way. Test each real path.</p></div>"
+    },
+    {
+      "id": "topology-options",
+      "title": "Choose shared, separate, or hybrid topology",
+      "html": "<div class=\"table-wrap\"><table><thead><tr><th>Topology</th><th>Why choose it</th><th>Account for</th></tr></thead><tbody><tr><td>One enclave, several workloads</td><td>Same sensitivity, owners and network rules.</td><td>Less separation. One policy baseline and one failure domain.</td></tr><tr><td>Separate enclaves</td><td>Different workload types, access rules or separation needs.</td><td>More resources and connections. Some dependencies repeat.</td></tr><tr><td>Separate enclaves plus shared services</td><td>Isolation, with shared DNS, keys or monitoring.</td><td>More connection planning. Someone must run the shared services.</td></tr></tbody></table></div><p>The public planning tutorial uses separate Azure Virtual Desktop (AVD) and Azure Kubernetes Service (AKS) enclaves plus a shared-services enclave for a strict-security production scenario. That is one scenario, not a rule. One enclave can hold several approved workloads. See the <a href=\"connectivity.html#three-enclave-example\">three-enclave example</a>.</p><p>Open only the DNS or private service paths that other enclaves need. Do not connect every project to a destination only because it is called shared.</p><p>Add an enclave for similar workloads that share a private network. Add a community when you need an Azure Firewall or a separate Virtual WAN, for example for another organization or data sensitivity.</p><p class=\"source-line\">Sources: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/best-practices\">Best practices</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/2-1-plan-architecture-workloads\">Plan your architecture for Azure Virtual Desktop and AKS workloads</a>.</p>"
+    },
+    {
+      "id": "landing-zone-placement",
+      "title": "Preserve the landing zone around the boundary",
+      "html": "<p>There are two ways to introduce Azure Enclave to an Azure landing zone (ALZ): side by side, or as a deployment option inside the ALZ. A side-by-side design might use a separate management group such as <code>Isolated</code>. That name is an example, not a requirement.</p><p>Existing policies keep applying. Enclave deny assignments add to them and never replace them. Before you deploy, look for conflicts in allowed locations and resource types, tags, NSGs, routes, private endpoints, delegation, encryption and diagnostics.</p><p>A transit hub gives the community a supported private path to outside networks. Peering it to your enterprise hub does not make every enterprise spoke reachable. Peering is not transitive, and Virtual WAN uses its own route tables, association and propagation. Address spaces must not overlap. Follow <a href=\"hybrid-integration.html#alz-integration-steps\">the per-spoke integration steps</a>.</p><div class=\"notice info\"><strong>Local caution:</strong> Azure Virtual Network Manager suits networks you run. Do not assume its configurations may also change Enclave-owned network resources. Test overlapping network control planes before you combine them.</div><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/connect-enclave-existing-landing-zone-transit-hub\">Connect Azure Enclave to an existing Azure landing zone</a>. The Virtual Network Manager caution is this site's advice, not the page's.</p>"
+    },
+    {
+      "id": "pooled-reserved-hubs",
+      "title": "Separate capacity reservation from transit",
+      "html": "<p>A <strong>dedicated hub</strong> sets how a community's hub capacity is allocated (<code>Microsoft.Mission/communities/dedicatedHubs</code>). <code>Pooled</code> uses regional hub capacity that Azure Enclave manages and customers in the region share. <code>Reserved</code> uses capacity reserved for you, for stronger separation at the hub.</p><p>A <strong>transit hub</strong> is different. It connects the community to outside private networks by Gateway, ExpressRoute or Peering. Reserved capacity does not replace it and adds no outside connectivity.</p><p>The dedicated-hub page gives these reasons to consider <code>Reserved</code>:</p><ul><li>Stronger isolation, or reserved capacity for governance or regulated workloads.</li><li>A predictable internet egress address. Enclaves on the hub share one Azure Firewall public IP.</li><li>VNet-to-VNet throughput above 30 Gbps, as an example. It is not a promise. Firewall SKU, flows and tests still decide.</li></ul><p><strong>Local caution:</strong> a predictable address may not survive deleting and recreating the hub. Find the assigned IP, name the allowlist owner and check cost before you choose capacity.</p><p class=\"source-line\">Source: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-dedicated-hub\">What is a dedicated hub?</a></p>"
+    },
+    {
+      "id": "portal-hub-capacity",
+      "title": "Visual guide: why a dedicated-hub row can say Pooled",
+      "html": "<figure class=\"portal-illustration\"><p class=\"portal-label\">Recreated view / fictional names / not a Portal capture</p><div class=\"portal-topline\"><strong>learn-community</strong><span>Manage / Dedicated hubs</span></div><dl class=\"portal-fields\"><div><dt>1. Example hub</dt><dd>learn-regional-hub</dd></div><div><dt>2. Designation</dt><dd>Pooled</dd></div><div><dt>3. Resource collection</dt><dd>Microsoft.Mission/communities/dedicatedHubs</dd></div><div><dt>4. External private connectivity</dt><dd>A separate transit-hub decision</dd></div></dl><figcaption><strong>Read the designation, not just the resource type.</strong> Pooled is not customer-reserved capacity. A regional hub may appear through service-side provisioning even when the submitted template did not explicitly declare that object. Discover the current inventory; do not create reserved capacity merely to fill a selector. Compare the <a href=\"build-lab.html#portal-settings-caveats\">early settings view</a> with the <a href=\"field-notes.html#lite-lessons\">late-discovery lesson</a>.</figcaption></figure>"
+    },
+    {
+      "id": "multi-region-review",
+      "title": "Review shared and regional consequences",
+      "html": "<p>Azure creates a secured hub (a Virtual WAN hub plus Azure Firewall) for each new region where you create an enclave. More regions add cost, paths and logs to run. They do not replicate your application or give you a recovery plan.</p><p>A community and its enclaves can use one subscription or several in the same tenant. Separate subscriptions let different organizations pay for their own enclaves. The default limit is 200 enclaves per community, based on 1,000 Private DNS zones per subscription at about 5 zones per enclave. You can spread enclaves across subscriptions, but each workload Private DNS zone also counts toward the 1,000. Track limits in the <a href=\"lifecycle-cost.html#quota-ledger\">quota ledger</a>.</p><h3>Review checklist</h3><ul><li>Name each shared dependency and the projects that fail with it.</li><li>Confirm that keys, DNS, identity, logging and deployment services exist where recovery needs them.</li><li>Decide whether logs are combined or stay isolated. By default, an enclave's logs stay in that enclave.</li><li>Check <a href=\"migration-recovery.html#region-and-geography\">residency</a>: it covers the geography, not one region. Customer-managed workloads and data transfers you configure can cross geography boundaries.</li><li>Match every connection to an approved service contract.</li></ul><details><summary>Knowledge check: does sharing services always improve isolation?</summary><p>No. Sharing cuts duplication, but it adds common administrators, keys and failure dependencies. Prove that the sharing meets your needs, including who can see evidence and how you recover.</p></details><p class=\"source-line\">Sources: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-azure-enclave\">What is Azure Enclave?</a>, <a href=\"https://learn.microsoft.com/en-us/azure/enclave/azure-enclave-faq\">Azure Enclave FAQs</a> and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/quotas-region-availability\">Quota and region availability in Azure Enclave</a>.</p>"
+    },
+    {
+      "id": "defense-in-depth-layers",
+      "title": "Check the defense-in-depth layers",
+      "html": "<p>No single control carries the whole boundary. Azure Enclave stacks six built-in layers, and what each one does depends on your configuration, environment and API version.</p><figure class=\"diagram\"><p class=\"diagram-title\">Six built-in layers</p><ul class=\"diagram-grid\"><li><strong>Policy guardrails</strong><span>Azure Policy limits what you can deploy.</span></li><li><strong>Managed network boundary</strong><span>Azure owns the hub, firewall and enclave network.</span></li><li><strong>Logging and monitoring</strong><span>Flow logs and diagnostics give evidence.</span></li><li><strong>Access controls</strong><span>Roles and deny assignments limit changes.</span></li><li><strong>Connection management</strong><span>Endpoints and connections approve each path.</span></li><li><strong>Service catalog</strong><span>Validated, policy-aligned templates for repeatable deployments.</span></li></ul><figcaption>Review each layer for what it blocks and what evidence it leaves.</figcaption></figure><ul><li><strong>Identity and governance:</strong> who holds which roles, and which policies and deny assignments apply. See <a href=\"identity-access.html#access-layers\">access layers</a>.</li><li><strong>Network controls:</strong> which paths exist, and which rules and NSGs allow them.</li><li><strong>Monitoring and diagnostics:</strong> where logs go and who reads them. See <a href=\"operations.html#prove-log-delivery\">proving log delivery</a>.</li></ul><div class=\"verify-it\"><strong>Verify it</strong><ol><li>Test one required path and one blocked path from a workload.</li><li>Confirm that logs arrive. An API field shows intent, not delivery.</li><li>Repeat the review on a schedule.</li></ol></div><p class=\"source-line\">Sources: <a href=\"https://learn.microsoft.com/en-us/azure/enclave/what-azure-enclave\">What is Azure Enclave?</a> for the six layers and <a href=\"https://learn.microsoft.com/en-us/azure/enclave/defense-in-depth\">Defense in Depth</a> for the areas to review.</p>"
+    }
+  ]
+}
