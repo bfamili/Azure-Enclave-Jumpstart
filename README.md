@@ -44,7 +44,15 @@ python .\scripts\build_site.py --check --render
 
 ## Browse the learning guide
 
-The homepage has an eight-card learning path and a filterable library of **26
+Start with the [research workshop](https://bfamili.github.io/Azure-Enclave-Jumpstart/index.html#workshop).
+An analyst needs a risk score from a private API. In **15 minutes**, compare
+Enclave with a landing zone and find the controls in the Portal. In **45
+minutes**, draw the networks and decide who can call the API. The **90-minute
+workshop** adds a private web app, a failed request, cost estimates and a
+migration rehearsal. Use the editable diagrams and worked answers without
+deploying the example.
+
+The homepage also has an eight-card learning path and a filterable library of **26
 topics** in five groups: *Start here*, *Design & connect*, *Secure & operate*,
 *Labs & field lessons* and *Reference*. Every lesson opens with a short **In
 plain English** summary and ends with links to the official Microsoft Learn pages
@@ -54,6 +62,7 @@ it draws on. Existing chapter URLs and section anchors remain.
 |---|---|
 | Learn what Enclave is and is not | [What is Azure Enclave?](https://bfamili.github.io/Azure-Enclave-Jumpstart/overview.html) and [Enclave vs landing zones](https://bfamili.github.io/Azure-Enclave-Jumpstart/qualification.html#alz-comparison) |
 | See the Portal before deploying anything | [Portal walkthrough](https://bfamili.github.io/Azure-Enclave-Jumpstart/portal-tour.html) |
+| Practice a design decision | [15 exercises with worked answers](https://bfamili.github.io/Azure-Enclave-Jumpstart/learning-lab.html#exercise-map) and a capstone |
 | Follow Microsoft's tutorials in order | [Official tutorial path](https://bfamili.github.io/Azure-Enclave-Jumpstart/tutorial-path.html), mapped to this course's lessons, Portal views and lab exercises |
 | Look up a role, a naming limit or a reference template | [Quick reference](https://bfamili.github.io/Azure-Enclave-Jumpstart/quick-reference.html) |
 | Pick a service template or a guardrail | [Service catalog](https://bfamili.github.io/Azure-Enclave-Jumpstart/service-catalog.html) and [Governance](https://bfamili.github.io/Azure-Enclave-Jumpstart/governance.html) |
@@ -75,7 +84,7 @@ Light/dark mode follows your system unless you choose a theme; that preference
 is stored locally when browser storage is available. Print uses the light palette.
 The same static site works on GitHub Pages and from `site\index.html`.
 
-The Portal walkthrough combines seven official Microsoft Azure Docs screenshots
+The Portal walkthrough combines 22 official Microsoft Azure Docs screenshots
 ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited in the
 captions) with original teaching illustrations. Actual tenant captures and
 runtime evidence remain private.

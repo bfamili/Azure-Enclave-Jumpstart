@@ -144,9 +144,28 @@ class SiteTests(unittest.TestCase):
         self.assertIn('id="members"', html)
         self.assertIn("A row answers a relationship question.", html)
         self.assertIn("Settings describe intended destinations.", html)
+        inspector = module.Inspector()
+        inspector.feed(html)
+        shots = {link for link in inspector.links if link.startswith("portal/")}
+        self.assertEqual(shots, {f"portal/{name}" for name in module.PORTAL_IMAGES})
         entries = module.build_search_index(chapters, "test")
         matches = [entry["url"] for entry in entries if "A row answers a relationship question." in entry["text"]]
         self.assertEqual(matches, ["object-model.html?v=test#portal-enclave-membership"])
+
+    def test_workshop_agenda_follows_the_same_route_as_the_lesson_links(self):
+        sections = {f'{chapter["slug"]}.html#{section["id"]}': section["html"]
+                    for chapter in module.load_chapters() for section in chapter["sections"]}
+        stops = {url for url, html in sections.items() if 'class="workshop-next"' in html}
+        agenda = module.Inspector()
+        agenda.feed(sections["learning-lab.html#workshop-plan"])
+        route = [link for link in agenda.anchors if link in stops]
+        self.assertTrue(route)
+        self.assertCountEqual(route, stops)
+        for current, destination in zip(route, route[1:] + ["learning-lab.html#capstone"]):
+            with self.subTest(stop=current):
+                inspector = module.Inspector()
+                inspector.feed(sections[current])
+                self.assertEqual(inspector.anchors[-1], destination)
 
     def test_portal_walkthrough_rejects_a_reference_to_a_non_illustrated_section(self):
         with tempfile.TemporaryDirectory() as directory:

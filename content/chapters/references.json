@@ -44,7 +44,7 @@
     {
       "id": "coverage",
       "title": "Screenshot and diagram credits",
-      "html": "<p>The <a href=\"portal-tour.html\">Portal walkthrough</a> uses official documentation screenshots by Microsoft from <a href=\"https://github.com/MicrosoftDocs/azure-docs/tree/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave\">Azure Docs</a>, licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>. Each caption links to the original and identifies edits. The project diagrams and simplified Portal illustrations are original teaching material. The public tour uses no captures from live lab tenants.</p>"
+      "html": "<p>The <a href=\"portal-tour.html\">Portal walkthrough</a> uses official documentation screenshots by Microsoft from <a href=\"https://github.com/MicrosoftDocs/azure-docs/tree/9bdc8f3ee0440c3c91f86b439a53214f853ce7c3/articles/enclave\">Azure Docs</a>, licensed under <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>. Each caption links to the original and identifies edits. The project diagrams and simplified Portal illustrations are original teaching material. The public tour uses no captures from live lab tenants.</p><p>Microsoft screenshots use tutorial names and example values. The <a href=\"architecture.html#research-design\">research topology</a> and <a href=\"operations.html#research-evidence\">request examples</a> are fictional. Select a diagram to enlarge it or download the editable Excalidraw source.</p>"
     },
     {
       "id": "validation",

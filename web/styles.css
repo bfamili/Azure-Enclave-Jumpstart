@@ -78,6 +78,15 @@ p { margin: 12px 0 20px; }
 .hero-layer .hero-layer { margin-top: 8px; }
 .hero-layer span { display: block; font-size: 13px; color: var(--cp-text-muted); }
 .hero-note { margin: 12px 0 0; color: var(--cp-text-muted); font-size: 13px; }
+.workshop-grid, .reading-route { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.workshop-grid > div { display: flex; flex-direction: column; padding: 20px; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; }
+.workshop-grid h3 { margin: 12px 0 0; }
+.workshop-grid p { color: var(--cp-text-soft); font-size: 14px; }
+.workshop-grid a { align-self: start; margin-top: auto; font-weight: 650; }
+.workshop-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; max-width: none; padding: 16px; border-radius: .625rem; background: var(--cp-accent-soft); font-size: 15px; font-weight: 600; }
+.workshop-next span, .reading-route span { display: block; color: var(--cp-accent); font-weight: 650; font-size: 13px; }
+.reading-route a { border-top: 1px solid var(--cp-border); padding-top: 8px; font-size: 14px; }
+.workshop-figure img, .portal-shot img { cursor: zoom-in; }
 section { margin: 48px 0; }
 .lesson-content section + section { border-top: 1px solid var(--cp-border); padding-top: 32px; }
 .notice, blockquote { margin: 24px 0; padding: 16px 20px; background: var(--cp-surface-soft); border: 1px solid var(--cp-border); border-left: 3px solid var(--cp-accent); border-radius: 0 .625rem .625rem 0; color: var(--cp-text); font-size: 14px; }
@@ -230,7 +239,7 @@ figcaption { margin-top: 12px; color: var(--cp-text-soft); font-size: 12px; }
   .chapter-header { margin-bottom: 24px; }
   h1 { font-size: 36px; letter-spacing: -1px; }
   .home h1 { font-size: 44px; }
-  .home-hero, .decision-grid, .concept-stack li { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .home-hero, .decision-grid, .concept-stack li, .workshop-grid, .reading-route { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .route-grid { grid-template-columns: minmax(0, 1fr); }
   .hero-topology { padding: 16px; }
   .lead { font-size: 17px; }
@@ -250,6 +259,15 @@ figcaption { margin-top: 12px; color: var(--cp-text-soft); font-size: 12px; }
   .layer-stack > li { grid-template-columns: 28px minmax(0, 1fr); }
   .layer-stack > li span { grid-column: 2; }
 }
+@media screen and (max-width: 760px) {
+  .workshop-table, .workshop-table tbody, .workshop-table tr, .workshop-table td { display: block; }
+  .workshop-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .workshop-table td { border: 0; padding: 8px 16px; font-size: 14px; }
+  .workshop-table td:first-child { background: var(--cp-surface-soft); font-weight: 650; padding-block: 16px; }
+  .workshop-table td:last-child { padding-bottom: 20px; }
+  .workshop-table tr + tr { border-top: 1px solid var(--cp-border); }
+  .workshop-table td::before { content: attr(data-label); display: block; color: var(--cp-text-soft); font-size: 12px; font-weight: 650; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print {
   .topbar, .sidebar, .outline, .copy, .mobile-toc, .chapter-nav, .catalog-controls, .breadcrumbs { display: none; }
@@ -258,5 +276,6 @@ figcaption { margin-top: 12px; color: var(--cp-text-soft); font-size: 12px; }
   main { padding: 0; }
   h1 { font-size: 30pt; }
   details, pre, .notice, .topic-card, .path-card, .decision-card, .diagram, .verify-it, .watch-out, .plain-english, .learn-more li { break-inside: avoid; }
+  .workshop-figure, .portal-shot, .workshop-grid > div { break-inside: avoid; }
   .portal-shot img { max-height: 16cm; object-fit: contain; }
 }

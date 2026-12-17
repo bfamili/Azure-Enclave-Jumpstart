@@ -24,6 +24,10 @@ LEARN_PREFIX = "https://learn.microsoft.com/"
 PORTAL_IMAGES = (
     "community-overview.png", "community-address-space.png", "community-dedicated-hubs.png",
     "enclave-overview.png", "enclave-network.png", "workload-groups.png", "connection-status.png",
+    "enclave-home.png", "members.png", "firewall.png", "policy.png", "monitoring.png",
+    "maintenance.png", "approval-settings.png", "approval-review.png", "transit.png",
+    "web-subnet.png", "common-subnet.png", "catalog-web.png", "community-rule.png",
+    "enclave-rule.png", "connection-source.png",
 )
 TOPIC_GROUPS = (
     ("start", "Start here", ("index", "overview", "qualification", "portal-tour")),
@@ -192,7 +196,8 @@ def page(chapter, chapters, built_at):
                    f'<span aria-hidden="true">/</span><a href="index.html?group={key}#browse-topics">{escape(group_label)}</a></nav>')
     hero_actions = ('<div class="hero-actions"><a href="overview.html">What is Azure Enclave? &rarr;</a>'
                     '<a href="portal-tour.html">Explore the Portal</a><a href="build-lab.html#offline">Open the lab</a></div>'
-                    '<p class="hero-links"><a href="#learning-route">Follow the learning path</a>'
+                    '<p class="hero-links"><a href="#workshop">Choose a workshop</a>'
+                    ' <span aria-hidden="true">&middot;</span> <a href="#learning-route">Full learning path</a>'
                     ' <span aria-hidden="true">&middot;</span> <a href="qualification.html#alz-comparison">Enclave vs landing zones</a>'
                     ' <span aria-hidden="true">&middot;</span> <a href="#browse-topics">Browse all topics</a></p>') if home else ""
     hero_topology = ('''
@@ -400,7 +405,9 @@ def main():
     built_at = datetime.now(timezone.utc).isoformat()
     version = build_version(built_at)
     for name in ("styles.css", "site.js", "learning-map.svg",
-                 "community-enclave-walkthrough.svg", "community-enclave-walkthrough.excalidraw"):
+                 "community-enclave-walkthrough.svg", "community-enclave-walkthrough.excalidraw",
+                 "research-boundary.svg", "research-boundary.excalidraw",
+                 "request-evidence.svg", "request-evidence.excalidraw"):
         shutil.copyfile(ROOT / "web" / name, SITE / name)
     portal = SITE / "portal"
     portal.mkdir(exist_ok=True)

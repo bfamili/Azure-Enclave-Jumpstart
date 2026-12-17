@@ -1,0 +1,556 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "claude",
+  "elements": [
+    {
+      "id": "element-1",
+      "type": "text",
+      "x": 173.5,
+      "y": 20.6,
+      "width": 553,
+      "height": 60.0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Same destination, different evidence",
+      "fontSize": 24,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-2",
+      "type": "text",
+      "x": 122.5,
+      "y": 74.2,
+      "width": 69,
+      "height": 45.0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Caller",
+      "fontSize": 18,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-3",
+      "type": "text",
+      "x": 409.5,
+      "y": 74.2,
+      "width": 81,
+      "height": 45.0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Network",
+      "fontSize": 18,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-4",
+      "type": "text",
+      "x": 679.5,
+      "y": 74.2,
+      "width": 127,
+      "height": 45.0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Results API",
+      "fontSize": 18,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-5",
+      "type": "rectangle",
+      "x": 38,
+      "y": 112,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#919191",
+      "backgroundColor": "#f5f5f5",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-6",
+      "type": "text",
+      "x": 86.5,
+      "y": 130.8,
+      "width": 141,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Reporting app",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-7",
+      "type": "rectangle",
+      "x": 331,
+      "y": 112,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-8",
+      "type": "text",
+      "x": 412.0,
+      "y": 130.8,
+      "width": 76,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Allowed",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-9",
+      "type": "rectangle",
+      "x": 624,
+      "y": 112,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-10",
+      "type": "text",
+      "x": 618.0,
+      "y": 130.8,
+      "width": 250,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "200  /  Report returned",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-11",
+      "type": "arrow",
+      "x": 282,
+      "y": 141,
+      "width": 43,
+      "height": 0,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          43,
+          0
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "strokeStyle": "solid"
+    },
+    {
+      "id": "element-12",
+      "type": "arrow",
+      "x": 575,
+      "y": 141,
+      "width": 43,
+      "height": 0,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          43,
+          0
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "strokeStyle": "solid"
+    },
+    {
+      "id": "element-13",
+      "type": "rectangle",
+      "x": 38,
+      "y": 194,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#919191",
+      "backgroundColor": "#f5f5f5",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-14",
+      "type": "text",
+      "x": 75.5,
+      "y": 212.8,
+      "width": 163,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Shared Services",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-15",
+      "type": "rectangle",
+      "x": 331,
+      "y": 194,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "#f7f4ef",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-16",
+      "type": "text",
+      "x": 417.5,
+      "y": 212.8,
+      "width": 65,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Denied",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-17",
+      "type": "rectangle",
+      "x": 624,
+      "y": 194,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "#f7f4ef",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-18",
+      "type": "text",
+      "x": 639.5,
+      "y": 212.8,
+      "width": 207,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "No request expected",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-19",
+      "type": "arrow",
+      "x": 282,
+      "y": 223,
+      "width": 43,
+      "height": 0,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          43,
+          0
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "strokeStyle": "solid"
+    },
+    {
+      "id": "element-20",
+      "type": "arrow",
+      "x": 575,
+      "y": 223,
+      "width": 43,
+      "height": 0,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          43,
+          0
+        ]
+      ],
+      "endArrowhead": null,
+      "strokeStyle": "dashed"
+    },
+    {
+      "id": "element-21",
+      "type": "rectangle",
+      "x": 38,
+      "y": 276,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#919191",
+      "backgroundColor": "#f5f5f5",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-22",
+      "type": "text",
+      "x": 48.0,
+      "y": 294.8,
+      "width": 218,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "App, unassigned user",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-23",
+      "type": "rectangle",
+      "x": 331,
+      "y": 276,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#107c10",
+      "backgroundColor": "#dff6dd",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-24",
+      "type": "text",
+      "x": 412.0,
+      "y": 294.8,
+      "width": 76,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Allowed",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-25",
+      "type": "rectangle",
+      "x": 624,
+      "y": 276,
+      "width": 238,
+      "height": 58,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "#f7f4ef",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "roundness": {
+        "type": 3
+      }
+    },
+    {
+      "id": "element-26",
+      "type": "text",
+      "x": 623.5,
+      "y": 294.8,
+      "width": 239,
+      "height": 42.5,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "403  /  Access refused",
+      "fontSize": 17,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    },
+    {
+      "id": "element-27",
+      "type": "arrow",
+      "x": 282,
+      "y": 305,
+      "width": 43,
+      "height": 0,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          43,
+          0
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "strokeStyle": "solid"
+    },
+    {
+      "id": "element-28",
+      "type": "arrow",
+      "x": 575,
+      "y": 305,
+      "width": 43,
+      "height": 0,
+      "strokeColor": "#b11f4b",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          43,
+          0
+        ]
+      ],
+      "endArrowhead": "arrow",
+      "strokeStyle": "solid"
+    },
+    {
+      "id": "element-29",
+      "type": "text",
+      "x": -11.0,
+      "y": 366.2,
+      "width": 922,
+      "height": 45.0,
+      "strokeColor": "#000000",
+      "backgroundColor": "transparent",
+      "strokeWidth": 2,
+      "roughness": 0,
+      "fillStyle": "solid",
+      "text": "Match the source, destination and time. A timeout alone does not prove a denial.",
+      "fontSize": 18,
+      "fontFamily": 2,
+      "textAlign": "center",
+      "verticalAlign": "top"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  }
+}

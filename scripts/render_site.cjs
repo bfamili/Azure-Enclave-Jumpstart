@@ -244,21 +244,31 @@ async function main() {
             top < innerHeight;
           if (details) details.open = false;
         }
-        let portalImagesWork = true;
-        if (location.pathname.endsWith("/portal-tour.html")) {
-          const figures = [...document.querySelectorAll(".portal-shot")];
-          const decoded = await Promise.all(figures.map(async figure => {
-            const image = figure.querySelector("img");
-            image.loading = "eager";
-            try { await image.decode(); } catch { return false; }
-            return image.naturalWidth > 0 && image.alt.trim() &&
-              image.closest("a").href === image.src &&
-              figure.getBoundingClientRect().right <= innerWidth &&
-              figure.querySelector('figcaption a[href^="https://github.com/MicrosoftDocs/azure-docs/"]') &&
+        const figures = [...document.querySelectorAll(".portal-shot, .workshop-figure")];
+        const decoded = await Promise.all(figures.map(async figure => {
+          const image = figure.querySelector("img");
+          image.loading = "eager";
+          try { await image.decode(); } catch { return false; }
+          const credits = figure.matches(".workshop-figure")
+            ? figure.querySelector('figcaption a[download][href$=".excalidraw"]')
+            : figure.querySelector('figcaption a[href^="https://github.com/MicrosoftDocs/azure-docs/"]') &&
               figure.querySelector('figcaption a[href="https://creativecommons.org/licenses/by/4.0/"]');
-          }));
-          portalImagesWork = figures.length >= 5 && decoded.every(Boolean) &&
-            !!document.querySelector("#verify-portal .portal-illustration");
+          return image.naturalWidth > 0 && image.alt.trim() && credits &&
+            image.closest("a").href === image.src && figure.getBoundingClientRect().right <= innerWidth;
+        }));
+        const portalImagesWork = decoded.every(Boolean) && (!location.pathname.endsWith("/portal-tour.html") ||
+          (figures.length >= 5 && !!document.querySelector("#verify-portal .portal-illustration")));
+        const tutorialMap = document.querySelector("#tutorial-map table");
+        if (tutorialMap) {
+          const rows = [...tutorialMap.tBodies[0].rows];
+          const mobile = innerWidth <= 760;
+          if (!rows.length || !rows.every(row =>
+            row.querySelector('a[href^="portal-tour.html"][href*="#"]') &&
+            row.querySelector('a[href^="learning-lab.html"][href*="#exercise-"]') &&
+            (!mobile || [...row.cells].every(cell => cell.dataset.label &&
+              cell.getBoundingClientRect().right <= innerWidth)))) {
+            throw new Error("Tutorial map is missing a visible Portal or exercise link");
+          }
         }
         window.scrollTo(0, 0);
         await frame();

@@ -1,8 +1,27 @@
 # Validation record and limits
 
+## December 17, 2026: guided architecture workshop
+
+The workshop follows a fictional reporting app from the first isolation
+decision through a private API call, troubleshooting and a cost and recovery
+handoff. The 15-, 45- and 90-minute routes are suggested study times.
+
+| Check | Observed result |
+|---|---|
+| Course continuity | All 26 chapters and 216 prior section anchors retained; 246 searchable sections after the update. |
+| Tutorial map | All 12 tutorials link to a Portal example and a worked exercise. The learning lab has 15 exercises and a capstone. |
+| Official sources | The course links all 100 Enclave table-of-contents entries, including the documentation home page. All 124 Microsoft Learn links across 118 pages resolved, including fragments. |
+| Portal images | 22 local Microsoft Azure Docs PNGs with source and CC BY 4.0 credits. All 22 original image links resolved. Image dimensions matched, with no EXIF or PNG text metadata. |
+| Local validation | 20 Python tests and 27 PowerShell safety checks passed. The site and browser runner passed JavaScript syntax checks. |
+| Site and browser | `build_site.py --check --render` resolved 2,183 local references and passed 53 browser cases, including desktop, mobile and cached navigation. |
+
+The diagrams, example log entries and cost calculations are teaching examples,
+not evidence of a live deployment, actual charges or savings. No Azure resources
+were created or changed for this update.
+
 ## December 17, 2026: official-content refresh
 
-The course now has 26 chapters and 216 searchable sections, up from 24 and 150.
+This earlier refresh brought the course to 26 chapters and 216 searchable sections, up from 24 and 150.
 Every lesson opens with an **In plain English** summary and closes with two to
 five links to the Microsoft Learn pages it draws on. Two chapters are new: an
 **Official tutorial path** that maps Microsoft's tutorials and quickstarts to the

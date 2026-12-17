@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" role="img" aria-labelledby="title desc">
+<title id="title">What happened to the API call?</title><desc id="desc">A network denial, an application refusal and a successful API response have different evidence. A timeout by itself is inconclusive.</desc>
+<style>:root{--cp-bg:#f7f4ef;--cp-bg-elevated:#fcfbf8;--cp-surface:#ffffff;--cp-surface-soft:#f5f5f5;--cp-text:#242424;--cp-accent:#b11f4b;--cp-success:#16a34a;--cp-border-strong:#919191}
+@media screen and (prefers-color-scheme:dark){:root{--cp-bg:#3d3b3a;--cp-bg-elevated:#343231;--cp-surface:#292929;--cp-surface-soft:#2e2e2e;--cp-text:#dedede;--cp-accent:#fd8ea1;--cp-success:#4ade80;--cp-border-strong:#5f5f5f}}
+text{fill:var(--cp-text);font-family:"Segoe UI",Aptos,Calibri,sans-serif}</style>
+<defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="var(--cp-accent)"/></marker></defs>
+<rect width="100%" height="100%" fill="var(--cp-surface)"/>
+<text x="450" y="43.2" text-anchor="middle" font-size="24" font-weight="650">Same destination, different evidence</text>
+<text x="157" y="91.1" text-anchor="middle" font-size="18" font-weight="650">Caller</text>
+<text x="450" y="91.1" text-anchor="middle" font-size="18" font-weight="650">Network</text>
+<text x="743" y="91.1" text-anchor="middle" font-size="18" font-weight="650">Results API</text>
+<rect x="38" y="112" width="238" height="58" rx="14" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>
+<text x="157" y="146.8" text-anchor="middle" font-size="17" font-weight="400">Reporting app</text>
+<rect x="331" y="112" width="238" height="58" rx="14" fill="var(--cp-surface)" stroke="var(--cp-success)" stroke-width="2"/>
+<text x="450" y="146.8" text-anchor="middle" font-size="17" font-weight="650">Allowed</text>
+<rect x="624" y="112" width="238" height="58" rx="14" fill="var(--cp-surface)" stroke="var(--cp-success)" stroke-width="2"/>
+<text x="743" y="146.8" text-anchor="middle" font-size="17" font-weight="400">200  /  Report returned</text>
+<path d="M282 141L325 141" stroke="var(--cp-accent)" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M575 141L618 141" stroke="var(--cp-accent)" stroke-width="3" marker-end="url(#tip)"/>
+<rect x="38" y="194" width="238" height="58" rx="14" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>
+<text x="157" y="228.8" text-anchor="middle" font-size="17" font-weight="400">Shared Services</text>
+<rect x="331" y="194" width="238" height="58" rx="14" fill="var(--cp-bg)" stroke="var(--cp-accent)" stroke-width="2"/>
+<text x="450" y="228.8" text-anchor="middle" font-size="17" font-weight="650">Denied</text>
+<rect x="624" y="194" width="238" height="58" rx="14" fill="var(--cp-bg)" stroke="var(--cp-accent)" stroke-width="2"/>
+<text x="743" y="228.8" text-anchor="middle" font-size="17" font-weight="400">No request expected</text>
+<path d="M282 223L325 223" stroke="var(--cp-accent)" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M575 223L618 223" stroke="var(--cp-accent)" stroke-width="3" stroke-dasharray="7 6"/>
+<rect x="38" y="276" width="238" height="58" rx="14" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>
+<text x="157" y="310.8" text-anchor="middle" font-size="17" font-weight="400">App, unassigned user</text>
+<rect x="331" y="276" width="238" height="58" rx="14" fill="var(--cp-surface)" stroke="var(--cp-success)" stroke-width="2"/>
+<text x="450" y="310.8" text-anchor="middle" font-size="17" font-weight="650">Allowed</text>
+<rect x="624" y="276" width="238" height="58" rx="14" fill="var(--cp-bg)" stroke="var(--cp-accent)" stroke-width="2"/>
+<text x="743" y="310.8" text-anchor="middle" font-size="17" font-weight="400">403  /  Access refused</text>
+<path d="M282 305L325 305" stroke="var(--cp-accent)" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M575 305L618 305" stroke="var(--cp-accent)" stroke-width="3" marker-end="url(#tip)"/>
+<text x="450" y="383.1" text-anchor="middle" font-size="18" font-weight="400">Match the source, destination and time. A timeout alone does not prove a denial.</text>
+</svg>

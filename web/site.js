@@ -166,13 +166,22 @@ if (topicFilter) {
   updateTopics();
 }
 
+document.querySelectorAll("#tutorial-map table, #exercise-map table, #research-evidence table").forEach((table) => {
+  const headings = [...table.tHead.rows[0].cells].map((cell) => cell.textContent);
+  for (const row of table.tBodies[0].rows) {
+    for (const cell of row.cells) cell.dataset.label = headings[cell.cellIndex];
+  }
+  table.classList.add("workshop-table");
+});
+
 const sections = [...document.querySelectorAll(".lesson-content > section")];
 const sectionLinks = [...document.querySelectorAll(".toc a")];
 const progress = document.getElementById("reading-progress");
 let readingFrame = false;
 const updateReading = () => {
   readingFrame = false;
-  const offset = document.querySelector(".topbar").getBoundingClientRect().bottom + 32;
+  const offset = Math.max(document.querySelector(".topbar").getBoundingClientRect().bottom + 32,
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 1);
   const current = sections.filter((section) => section.getBoundingClientRect().top <= offset).at(-1) || sections[0];
   sectionLinks.forEach((link) => {
     if (link.hash === `#${current?.id}`) link.setAttribute("aria-current", "location");
